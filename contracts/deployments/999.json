@@ -4089,8 +4089,8 @@
           }
         ],
         "cashdropWeightCheckpoint": {
-          "blockNumber": "52332617",
-          "timestamp": "1795731720",
+          "blockNumber": "52420457",
+          "timestamp": "1795818120",
           "balances": {
             "0x0196f2949fbce973d54d2047e3b8bfade06e8cec": "19000000000000000",
             "0xf35208bfadc5f7d38334fd71f42fddc7eeb85b55": "98442235797334437"
@@ -4099,23 +4099,23 @@
         "airdropEntries": [
           {
             "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
-            "amount": "2032930143935",
+            "amount": "1131940571035",
             "minShares": "1"
           },
           {
             "address": "0xF35208BfAdc5f7d38334FD71f42FdDC7eeB85b55",
-            "amount": "10532957294150",
+            "amount": "5864776873815",
             "minShares": "1"
           }
         ],
         "lastCashdropDistribution": {
-          "distributionId": "0xeec4934bebc9f223d7ac7a30d00f1f442d6c80a64263a60039b30d9023c13620",
-          "txHash": "0x1f73fdace0bcb2fea9f5216a72f17f47390713b8b9ceef1f1b6904807bbcd254",
-          "amount": "12565887438085",
+          "distributionId": "0x5c2bddcac557affde4a6fe1ce7cb86fa263bb8b0400a9d7753924f0b4b6bb07c",
+          "txHash": "0xbc3b44ccc9217f2ccc3159bc1455bdecf697a228ef365b3e7fc9ed57aa95e587",
+          "amount": "6996717444850",
           "entries": 2,
-          "executedAt": "2026-11-27T00:06:04.987Z",
-          "harvestBlock": "52332617",
-          "harvestTimestamp": "1795731720",
+          "executedAt": "2026-11-28T00:06:00.644Z",
+          "harvestBlock": "52420457",
+          "harvestTimestamp": "1795818120",
           "timeWeighted": false
         },
         "cashdropDistributionHistory": [
@@ -4617,6 +4617,21 @@
               {
                 "address": "0xF35208BfAdc5f7d38334FD71f42FdDC7eeB85b55",
                 "amount": "10532957294150"
+              }
+            ]
+          },
+          {
+            "distributionId": "0x5c2bddcac557affde4a6fe1ce7cb86fa263bb8b0400a9d7753924f0b4b6bb07c",
+            "txHash": "0xbc3b44ccc9217f2ccc3159bc1455bdecf697a228ef365b3e7fc9ed57aa95e587",
+            "executedAt": "2026-11-28T00:06:00.644Z",
+            "entries": [
+              {
+                "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
+                "amount": "1131940571035"
+              },
+              {
+                "address": "0xF35208BfAdc5f7d38334FD71f42FdDC7eeB85b55",
+                "amount": "5864776873815"
               }
             ]
           }
