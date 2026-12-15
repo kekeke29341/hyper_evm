@@ -6,7 +6,7 @@ Project X 代理 LP + keeper リバランス + Cashdrop / Li.FI ブリッジ UI 
 ## Quick start
 
 ```bash
-git clone --recurse-submodules <repo-url>
+git clone --recurse-submodules https://github.com/kekeke29341/hyper_evm.git
 cd hyper_evm && cd frontend && npm ci && cd ..
 ./scripts/dev-local.sh   # → http://localhost:3000
 ```
