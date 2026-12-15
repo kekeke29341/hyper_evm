@@ -1,62 +1,40 @@
-# Hyperpool (Project X Proxy LP)
+# Hyperpool
 
-HyperEVM エコシステム向け Project X 代理 LP + Next.js フロントエンドのモノレポ。
-Project X 代理 LP + keeper リバランス + Cashdrop / Li.FI ブリッジ UI を提供します。
+HyperEVM 上の Project X に対する代理 LP です。コントラクト、keeper のリバランス、Cashdrop と Li.FI のフロントを一つのリポジトリに置いています。
 
-## Quick start
+## 構成
+
+```
+contracts/     Solidity とデプロイ結果
+frontend/      Next.js
+scripts/       ローカル起動
+docs/          仕様、開発、公開、引き継ぎ
+```
+
+入口の説明は [docs/app-overview.md](docs/app-overview.md) です。構成は [docs/architecture.md](docs/architecture.md)、ローカル開発は [docs/development.md](docs/development.md)、Vercel は [docs/vercel.md](docs/vercel.md) です。
+
+## ローカル
 
 ```bash
 git clone --recurse-submodules https://github.com/kekeke29341/hyper_evm.git
-cd hyper_evm && cd frontend && npm ci && cd ..
-./scripts/dev-local.sh   # → http://localhost:3000
+cd hyper_evm
+make dev
 ```
 
-MetaMask: Chain ID **31337**, RPC `http://127.0.0.1:8545`
+フロントは http://localhost:3000 です。MetaMask は Chain ID 31337、RPC `http://127.0.0.1:8545` です。
 
-## Commands
+| コマンド | 内容 |
+|---|---|
+| `make dev` | Anvil、デプロイ、フロント |
+| `make test` | Forge、Vitest、型チェック |
+| `make sync-abi` | ABI をフロントへコピー |
 
-| Command | Description |
-|---------|-------------|
-| `make dev` | Anvil + deploy + frontend |
-| `make test` | Forge + Vitest + typecheck |
-| `make sync-abi` | Sync contract ABIs |
+| ネットワーク | Chain ID |
+|---|---|
+| Anvil | 31337 |
+| HyperEVM テストネット | 998 |
+| HyperEVM メインネット | 999 |
 
-## Networks
+push と pull request では `.github/workflows/ci.yml` が Forge、Vitest、Playwright、ABI の一致を見ます。
 
-| Env | Chain ID |
-|-----|----------|
-| Local (Anvil) | 31337 |
-| HyperEVM Testnet | 998 |
-| HyperEVM Mainnet | 999 |
-
-## Documentation
-
-詳細は [docs/README.md](docs/README.md) を参照。
-
-| Doc | Topic |
-|-----|-------|
-| [app-overview.md](docs/app-overview.md) | **アプリ全体の説明（入口）** |
-| [product-overview.md](docs/product-overview.md) | 手数料・Cashdrop・日次収益 |
-| [architecture.md](docs/architecture.md) | システム構成 |
-| [development.md](docs/development.md) | ローカル開発 |
-| [deployment.md](docs/deployment.md) | コントラクトデプロイ |
-| [vercel.md](docs/vercel.md) | **Vercel フロント公開** |
-| [testing.md](docs/testing.md) | テスト・CI |
-| [handover.md](docs/handover.md) | **引き継ぎ** |
-
-## CI/CD
-
-`.github/workflows/ci.yml` — push/PR で Forge / Vitest / Playwright / ABI sync を実行。
-
-## Vercel（フロントエンド公開）
-
-Testnet 向けフロントを Vercel に載せる手順: **[docs/vercel.md](docs/vercel.md)**
-
-1. GitHub に push（リモート未設定の場合は `git remote add origin …`）
-2. Vercel → Import → **Root Directory: `frontend`**
-3. 環境変数を `frontend/.env.vercel.example` 参照で設定
-4. Deploy
-
-```bash
-git check-ignore -v .env.testnet   # 秘密鍵ファイルが ignore されていることを確認
-```
+秘密鍵の `.env.testnet` はコミットしません。`git check-ignore -v .env.testnet` で確認できます。
