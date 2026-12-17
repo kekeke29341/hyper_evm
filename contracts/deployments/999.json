@@ -45,38 +45,38 @@
   "airdropEntries": [
     {
       "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
-      "amount": "52043",
+      "amount": "29788",
       "minShares": "1"
     },
     {
       "address": "0x5E450488017Dda204999213F672853039E01eBD5",
-      "amount": "6676078",
+      "amount": "3821253",
       "minShares": "1"
     },
     {
       "address": "0xC2c096D50326555485f34374C2a1177F013BC206",
-      "amount": "2708589",
+      "amount": "1550342",
       "minShares": "1"
     },
     {
       "address": "0xEFD8010bc6903699220962Fd30b859c30Be63968",
-      "amount": "26130022",
+      "amount": "14956298",
       "minShares": "1"
     },
     {
       "address": "0xF35208BfAdc5f7d38334FD71f42FdDC7eeB85b55",
-      "amount": "63024",
+      "amount": "36074",
       "minShares": "1"
     },
     {
       "address": "0xf4a2CE37a4C89281Bf89d4C475B169d935510835",
-      "amount": "45089235",
+      "amount": "25808171",
       "minShares": "1"
     }
   ],
   "cashdropWeightCheckpoint": {
-    "blockNumber": "54000193",
-    "timestamp": "1797372120",
+    "blockNumber": "54088033",
+    "timestamp": "1797458520",
     "balances": {
       "0x0196f2949fbce973d54d2047e3b8bfade06e8cec": "31361221",
       "0x5e450488017dda204999213f672853039e01ebd5": "4022958422",
@@ -87,31 +87,16 @@
     }
   },
   "lastCashdropDistribution": {
-    "distributionId": "0xf54c13e17e6c1db8873c63792a638e3ebc46b6da715aac756db5f8ad7b009eb6",
-    "txHash": "0x2daef1a9dfcfe47f3862ff6aa9f33447844afc0cdfb3f64e400c181beea948ab",
-    "amount": "80718991",
+    "distributionId": "0xa3faf897a5aef8430d013fcfce6b4b321b397dee364bc0df987111b60fe441ea",
+    "txHash": "0x463971a4794772ce14140d6f3b24237cfee54995fb899b546624fa55d5eecd2e",
+    "amount": "46201926",
     "entries": 6,
-    "executedAt": "2026-12-16T00:02:22.455Z",
-    "harvestBlock": "54000193",
-    "harvestTimestamp": "1797372120",
+    "executedAt": "2026-12-17T00:02:13.045Z",
+    "harvestBlock": "54088033",
+    "harvestTimestamp": "1797458520",
     "timeWeighted": false
   },
   "cashdropDistributionHistory": [
-    {
-      "distributionId": "0xa157fe8d8de8d078850ae1616537dc562b1932e44e76f2ef01132508e81cba22",
-      "txHash": "0x39631ffa50064b5a04dabacb5e4474e645b4237cb86d6c60dc6b3cc750718a76",
-      "executedAt": "2026-08-05T00:03:02.456Z",
-      "entries": [
-        {
-          "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
-          "amount": "16173"
-        },
-        {
-          "address": "0xF35208BfAdc5f7d38334FD71f42FdDC7eeB85b55",
-          "amount": "19586"
-        }
-      ]
-    },
     {
       "distributionId": "0x7f92156efc04828aa361c53e1e716b887ffa59d8fa9495e1b853afd689dc6061",
       "txHash": "0x6350be8104b2c9d0c328573ab5441bfc18d3ed035e4a468117eb9261c15f74a8",
@@ -3662,6 +3647,37 @@
         {
           "address": "0xf4a2CE37a4C89281Bf89d4C475B169d935510835",
           "amount": "45089235"
+        }
+      ]
+    },
+    {
+      "distributionId": "0xa3faf897a5aef8430d013fcfce6b4b321b397dee364bc0df987111b60fe441ea",
+      "txHash": "0x463971a4794772ce14140d6f3b24237cfee54995fb899b546624fa55d5eecd2e",
+      "executedAt": "2026-12-17T00:02:13.045Z",
+      "entries": [
+        {
+          "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
+          "amount": "29788"
+        },
+        {
+          "address": "0x5E450488017Dda204999213F672853039E01eBD5",
+          "amount": "3821253"
+        },
+        {
+          "address": "0xC2c096D50326555485f34374C2a1177F013BC206",
+          "amount": "1550342"
+        },
+        {
+          "address": "0xEFD8010bc6903699220962Fd30b859c30Be63968",
+          "amount": "14956298"
+        },
+        {
+          "address": "0xF35208BfAdc5f7d38334FD71f42FdDC7eeB85b55",
+          "amount": "36074"
+        },
+        {
+          "address": "0xf4a2CE37a4C89281Bf89d4C475B169d935510835",
+          "amount": "25808171"
         }
       ]
     }
