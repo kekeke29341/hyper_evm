@@ -39,7 +39,7 @@ push_deployment_json_if_changed() {
   if ! git diff --quiet -- "${deploy_json[@]}" 2>/dev/null; then
     git add "${deploy_json[@]}"
     git commit -m "chore(cron): update Cashdrop merkle for chain ${chain}"
-    if git push origin HEAD; then
+    if { git pull --rebase --autostash origin main || { git rebase --abort 2>/dev/null; false; }; } && git push origin HEAD; then
       echo "Pushed deployment JSON — Vercel will redeploy from main."
     else
       echo "ERROR: git push failed — deployment JSON updated locally only." >&2
