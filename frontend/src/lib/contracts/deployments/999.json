@@ -5338,8 +5338,8 @@
           }
         ],
         "cashdropWeightCheckpoint": {
-          "blockNumber": "54527790",
-          "timestamp": "1797891120",
+          "blockNumber": "54615630",
+          "timestamp": "1797977520",
           "balances": {
             "0x0196f2949fbce973d54d2047e3b8bfade06e8cec": "29000000000000000"
           }
@@ -5347,18 +5347,18 @@
         "airdropEntries": [
           {
             "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
-            "amount": "57420209920809",
+            "amount": "53885254393336",
             "minShares": "1"
           }
         ],
         "lastCashdropDistribution": {
-          "distributionId": "0x6764e1abbc669f6f63fdb5d5d2e3b8abc8b484d4de69a31e4a39a38d5ec4d07b",
-          "txHash": "0x61e12529f612a11332a1e90e873e4a62924dfbe8e33cb2269a7499eb2b11a488",
-          "amount": "57420209920809",
+          "distributionId": "0x511e195ec98ce4441f3558ffe584c74ef67eaecf0151436dce405a67cdfe7a0b",
+          "txHash": "0x658b34f15f905eac042fbe2719da386907955d5513a8e139b3230f0779ae6f9e",
+          "amount": "53885254393336",
           "entries": 1,
-          "executedAt": "2026-12-22T00:04:00.400Z",
-          "harvestBlock": "54527790",
-          "harvestTimestamp": "1797891120",
+          "executedAt": "2026-12-23T00:04:06.010Z",
+          "harvestBlock": "54615630",
+          "harvestTimestamp": "1797977520",
           "timeWeighted": false
         },
         "cashdropDistributionHistory": [
@@ -5711,6 +5711,17 @@
               {
                 "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
                 "amount": "57420209920809"
+              }
+            ]
+          },
+          {
+            "distributionId": "0x511e195ec98ce4441f3558ffe584c74ef67eaecf0151436dce405a67cdfe7a0b",
+            "txHash": "0x658b34f15f905eac042fbe2719da386907955d5513a8e139b3230f0779ae6f9e",
+            "executedAt": "2026-12-23T00:04:06.010Z",
+            "entries": [
+              {
+                "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
+                "amount": "53885254393336"
               }
             ]
           }
