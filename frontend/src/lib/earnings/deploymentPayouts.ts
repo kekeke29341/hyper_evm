@@ -43,6 +43,14 @@ export function deploymentPayoutClaims(
     if (claim) claims.push(claim);
   }
 
+  for (const payout of deployment.cashdropManualPayouts ?? []) {
+    const entry = payout.entries.find((e) => e.address.toLowerCase() === addressLower);
+    const claim = entry && toClaim(payout.executedAt, payout.txHash, entry.amount);
+    if (!claim) continue;
+    const since = Date.parse(`${payout.coversDistributions?.[0]}T09:00:00+09:00`);
+    claims.push({ ...claim, kind: "makeup", ...(Number.isFinite(since) ? { since } : {}) });
+  }
+
   return claims.sort((a, b) => a.t - b.t);
 }
 

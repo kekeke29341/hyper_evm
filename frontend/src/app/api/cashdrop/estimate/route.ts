@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAddress, isAddress } from "viem";
+import { MAINNET_SERVER_RPCS } from "@/lib/api/mainnetRpc";
 import { checkRateLimit, clientIp } from "@/lib/api/rateLimit";
 import { getDeployment } from "@/lib/contracts";
 import { fetchCashdropEstimate } from "@/lib/earnings/fetchCashdropEstimate";
@@ -15,7 +16,7 @@ const RPC_BY_CHAIN: Record<number, string[]> = {
     process.env.TESTNET_RPC ?? "https://rpcs.chain.link/hyperevm/testnet",
     "https://rpc.hyperliquid-testnet.xyz/evm",
   ],
-  999: ["https://rpc.hyperliquid.xyz/evm"],
+  999: MAINNET_SERVER_RPCS,
   31337: [process.env.RPC_URL ?? "http://127.0.0.1:8545"],
 };
 
@@ -47,7 +48,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unsupported chain" }, { status: 400 });
   }
 
-  const { createPublicClient, http } = await import("viem");
+  const { createPublicClient, fallback, http } = await import("viem");
   const chain =
     chainId === 999
       ? { id: 999, name: "HyperEVM", nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 }, rpcUrls: { default: { http: rpcUrls } } }
@@ -55,7 +56,7 @@ export async function GET(req: NextRequest) {
         ? { id: 998, name: "HyperEVM Testnet", nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 }, rpcUrls: { default: { http: rpcUrls } } }
         : { id: chainId, name: "Local", nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: rpcUrls } } };
 
-  const publicClient = createPublicClient({ chain, transport: http(rpcUrls[0]) });
+  const publicClient = createPublicClient({ chain, transport: fallback(rpcUrls.map((url) => http(url, { retryCount: 1, timeout: 10_000 }))) });
 
   try {
     const snapshot = await fetchCashdropEstimate({
@@ -75,7 +76,7 @@ export async function GET(req: NextRequest) {
       headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Estimate failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("cashdrop estimate failed", err);
+    return NextResponse.json({ error: "Estimate temporarily unavailable" }, { status: 500 });
   }
 }

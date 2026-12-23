@@ -21,6 +21,10 @@ import { useDeployment, useVaultBalance } from "@/lib/hooks/useDeFi";
 import { useEffectiveChainId } from "@/lib/hooks/useEffectiveChainId";
 import { useI18n } from "@/lib/i18n";
 
+function startOfToday(): number {
+  return new Date().setHours(0, 0, 0, 0);
+}
+
 export function useEarningsDashboard() {
   const { address } = useConnection();
   const chainId = useEffectiveChainId();
@@ -87,7 +91,9 @@ export function useEarningsDashboard() {
   );
 
   const positionValueUsd = vaultBalance.hasVaultPosition ? vaultBalance.valueUsd : 0;
-  const effectivePositionStart = positionStart;
+  // Nothing stored yet in this browser: start from today, the metrics then reach back to the first payout.
+  const effectivePositionStart =
+    positionStart ?? (vaultBalance.hasVaultPosition ? startOfToday() : null);
 
   const metrics = useMemo(
     () =>

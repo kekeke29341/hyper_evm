@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAddress, isAddress } from "viem";
+import { MAINNET_SERVER_RPCS } from "@/lib/api/mainnetRpc";
 import { checkRateLimit, clientIp } from "@/lib/api/rateLimit";
 import { getDeployment } from "@/lib/contracts";
 import { fetchPayoutClaims } from "@/lib/earnings/fetchPayoutClaims";
@@ -13,7 +14,7 @@ const RPC_BY_CHAIN: Record<number, string[]> = {
   ],
   // Full-method base RPC only — logs gateways (drpc free tier) reject
   // eth_getTransactionReceipt, so MAINNET_RPC must not override this.
-  999: ["https://rpc.hyperliquid.xyz/evm"],
+  999: MAINNET_SERVER_RPCS,
   31337: [process.env.RPC_URL ?? "http://127.0.0.1:8545"],
 };
 
@@ -45,7 +46,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unsupported chain" }, { status: 400 });
   }
 
-  const { createPublicClient, http } = await import("viem");
+  const { createPublicClient, fallback, http } = await import("viem");
   const chain =
     chainId === 999
       ? {
@@ -68,22 +69,20 @@ export async function GET(req: NextRequest) {
             rpcUrls: { default: { http: rpcUrls } },
           };
 
-  let lastError: unknown;
-  for (const rpcUrl of rpcUrls) {
-    try {
-      const publicClient = createPublicClient({ chain, transport: http(rpcUrl) });
-      const claims = await fetchPayoutClaims({
-        publicClient,
-        deployment,
-        chainId,
-        userAddress: getAddress(addressParam),
-      });
-      return NextResponse.json(claims);
-    } catch (err) {
-      lastError = err;
-    }
+  try {
+    const publicClient = createPublicClient({
+      chain,
+      transport: fallback(rpcUrls.map((url) => http(url, { retryCount: 0, timeout: 10_000 }))),
+    });
+    const claims = await fetchPayoutClaims({
+      publicClient,
+      deployment,
+      chainId,
+      userAddress: getAddress(addressParam),
+    });
+    return NextResponse.json(claims);
+  } catch (err) {
+    console.error("cashdrop payout history failed", err);
+    return NextResponse.json({ error: "Payout history temporarily unavailable" }, { status: 500 });
   }
-
-  const message = lastError instanceof Error ? lastError.message : "Payout history failed";
-  return NextResponse.json({ error: message }, { status: 500 });
 }

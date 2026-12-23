@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { TxHashLink } from "@/components/ui/TxHashLink";
 import { useEarningsDashboard } from "@/lib/hooks/useEarningsDashboard";
@@ -19,14 +20,19 @@ function formatDate(ts: number, locale: string): string {
   });
 }
 
+const COLLAPSED_ROWS = 14;
+
 export function CashdropPayoutHistory() {
   const { t, locale } = useI18n();
-  const { hasHistory, onChainLoading } = useEarningsDashboard();
+  const { hasHistory, hasPosition, onChainLoading } = useEarningsDashboard();
   const { claims, isLoading } = useCashdropPayoutClaims();
 
-  const rows = [...claims].sort((a, b) => b.t - a.t).slice(0, 14);
+  const [showAll, setShowAll] = useState(false);
 
-  if (!hasHistory && !onChainLoading && !isLoading) return null;
+  const allRows = [...claims].sort((a, b) => b.t - a.t);
+  const rows = showAll ? allRows : allRows.slice(0, COLLAPSED_ROWS);
+
+  if (!hasHistory && !hasPosition && !onChainLoading && !isLoading) return null;
 
   return (
     <div className="card-glass rounded-2xl p-4 border border-zinc-800">
@@ -39,7 +45,10 @@ export function CashdropPayoutHistory() {
           {t("common.loading")}
         </p>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-zinc-500 text-center py-8">{t("dashboard.payoutHistoryEmpty")}</p>
+        <div className="text-center py-8">
+          <p className="text-sm text-zinc-500">{t("dashboard.payoutHistoryEmpty")}</p>
+          <p className="text-xs text-zinc-600 mt-1">{t("dashboard.payoutHistoryFirst")}</p>
+        </div>
       ) : (
         <div className="rounded-xl border border-zinc-700 overflow-x-auto">
           <table className="w-full min-w-[18rem] text-sm">
@@ -55,6 +64,11 @@ export function CashdropPayoutHistory() {
                 <tr key={row.txHash ?? row.t} className="border-t border-zinc-800">
                   <td className="py-2 px-3 text-zinc-400 text-xs whitespace-nowrap">
                     {formatDate(row.t, locale)}
+                    {row.kind === "makeup" ? (
+                      <span className="mt-1 block w-fit rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] text-cyan-300 sm:ml-2 sm:mt-0 sm:inline-block">
+                        {t("dashboard.payoutMakeup")}
+                      </span>
+                    ) : null}
                   </td>
                   <td className="py-2 px-3 text-right text-emerald-400 font-medium tabular-nums">
                     {formatUsdc(row.usdc)}
@@ -72,6 +86,15 @@ export function CashdropPayoutHistory() {
           </table>
         </div>
       )}
+      {allRows.length > COLLAPSED_ROWS ? (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          className="mt-3 w-full text-xs text-cyan-400 hover:underline"
+        >
+          {showAll ? t("dashboard.payoutShowLess") : `${t("dashboard.payoutShowAll")} (${allRows.length})`}
+        </button>
+      ) : null}
     </div>
   );
 }

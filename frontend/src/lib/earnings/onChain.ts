@@ -27,7 +27,7 @@ const LOG_SCAN_BY_CHAIN: Partial<Record<number, LogScanPlan>> = {
   // Chainlink testnet RPC rejects ranges > ~1k blocks — paginate in small chunks.
   998: { chunk: 1_000n, maxLookback: 200_000n, fastWindows: [10_000n, 5_000n, 2_000n] },
   // Mainnet RPC caps eth_getLogs to 1000 blocks per request.
-  999: { chunk: 100n, maxLookback: 5_000n, fastWindows: [1_000n, 500n] },
+  999: { chunk: 1_000n, maxLookback: 5_000n, fastWindows: [999n] },
 };
 
 const CHUNK_DELAY_MS = 350;

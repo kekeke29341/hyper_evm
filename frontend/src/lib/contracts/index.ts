@@ -90,6 +90,13 @@ export type Deployment = {
     harvestTimestamp?: string;
     timeWeighted?: boolean;
   };
+  /** Direct transfers that made up for a missed Cashdrop (not sent through the airdrop contract). */
+  cashdropManualPayouts?: {
+    txHash: string;
+    executedAt: string;
+    coversDistributions?: string[];
+    entries: { address: Address; amount: string }[];
+  }[];
   cashdropDistributionHistory?: {
     distributionId: string;
     txHash: string;

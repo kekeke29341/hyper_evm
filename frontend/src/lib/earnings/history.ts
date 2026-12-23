@@ -1,4 +1,12 @@
-export type EarningsClaim = { t: number; usdc: number; txHash?: string };
+export type EarningsClaim = {
+  t: number;
+  usdc: number;
+  txHash?: string;
+  /** "makeup" = direct transfer covering a missed Cashdrop */
+  kind?: "makeup";
+  /** Start of the first missed day a make-up transfer covers */
+  since?: number;
+};
 
 export type EarningsChartPoint = { label: string; value: number; cumulative?: number };
 
@@ -187,9 +195,13 @@ export function computeEarningsMetrics(
   const byDay = aggregateByKey(claims, dayKey);
   const earned24h = byDay.get(todayKey) ?? 0;
 
+  // positionStart is "first seen in this browser"; on a new device it is today, which would
+  // squeeze the whole payout history into one day and inflate the APR.
+  const start =
+    positionStart !== null ? claims.reduce((m, c) => Math.min(m, c.since ?? c.t), positionStart) : null;
   const operatingDays =
-    positionStart !== null
-      ? Math.max(1, Math.ceil((now - startOfLocalDay(positionStart)) / (24 * 60 * 60 * 1000)))
+    start !== null
+      ? Math.max(1, Math.ceil((now - startOfLocalDay(start)) / (24 * 60 * 60 * 1000)))
       : 0;
 
   const monthlyAverage =

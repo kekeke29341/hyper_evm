@@ -72,3 +72,14 @@ describe("earnings history", () => {
     expect(merged.reduce((s, c) => s + c.usdc, 0)).toBe(12);
   });
 });
+
+describe("computeEarningsMetrics on a new device", () => {
+  it("counts days from the first payout, not from the first visit in this browser", () => {
+    const day = 86_400_000;
+    const now = new Date(2026, 11, 23, 12).getTime();
+    const claims = Array.from({ length: 10 }, (_, i) => ({ t: now - i * day, usdc: 1 }));
+    const m = computeEarningsMetrics(claims, 1000, now, 75, now);
+    expect(m.operatingDays).toBe(10);
+    expect(m.estimatedApr).toBeCloseTo(36.5, 5);
+  });
+});

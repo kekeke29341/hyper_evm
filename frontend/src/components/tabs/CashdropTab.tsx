@@ -17,14 +17,16 @@ export function CashdropTab() {
   const {
     hasRewards,
     availableUsdc,
-    lastDistribution,
+    lastPayoutTxHash,
     isPending: payoutLoading,
   } = useCashdrop();
   const accruing = useAccruingRewards();
   const epoch = useEpochCountdown();
   const displayLastPayout = payoutLoading ? "…" : hasRewards ? availableUsdc : "0.00";
   const displayNextPayout = accruing.usesExactEstimate ? accruing.amountFormatted : "…";
-  const statusMessage = hasRewards ? t("cashdrop.autoPaidHint") : t("cashdrop.emptyHint");
+  const statusMessage = accruing.hasPosition
+    ? t("dashboard.payoutHistoryFirst")
+    : t("cashdrop.emptyHint");
 
   return (
     <MainCard>
@@ -58,9 +60,9 @@ export function CashdropTab() {
             {t("cashdrop.autoPaidAmount")} {displayLastPayout} USDC
           </p>
           <p className="text-xs text-zinc-500 mt-1">
-            {lastDistribution?.txHash ? (
+            {lastPayoutTxHash ? (
               <>
-                {t("cashdrop.lastTx")}: <TxHashLink hash={lastDistribution.txHash} className="inline" />
+                {t("cashdrop.lastTx")}: <TxHashLink hash={lastPayoutTxHash} className="inline" />
               </>
             ) : (
               t("cashdrop.autoPaidHint")
@@ -72,7 +74,6 @@ export function CashdropTab() {
           <div className="p-4 rounded-xl border border-dashed border-zinc-700 text-center mb-4">
             <Sparkles className="w-8 h-8 mx-auto text-zinc-600 mb-2" />
             <p className="text-sm text-zinc-400">{statusMessage}</p>
-            <p className="text-xs text-zinc-600 mt-1">{t("cashdrop.emptyHint")}</p>
           </div>
           <PrimaryButton disabled={isConnected} onClick={isConnected ? undefined : openWalletModal}>
             {isConnected ? t("cashdrop.waitForAutoPayout") : t("common.connectWallet")}

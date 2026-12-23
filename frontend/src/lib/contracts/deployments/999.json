@@ -5775,5 +5775,35 @@
         }
       ]
     }
+  ],
+  "cashdropManualPayouts": [
+    {
+      "txHash": "0xdd99cf33288d0b5571754e294378cdf413403d2ddbccf5834b36c570309afdc2",
+      "executedAt": "2026-12-23T04:08:00.000Z",
+      "coversDistributions": [
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "entries": [
+        {
+          "address": "0x2efd763534715af4478103ca775bfb2a15f156a0",
+          "amount": "39125"
+        }
+      ]
+    },
+    {
+      "txHash": "0x55e1bb1ea928faed86e500cafe0d72e069a1b80168f42b3ef876bf5602dfec38",
+      "executedAt": "2026-12-23T04:09:00.000Z",
+      "coversDistributions": [
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "entries": [
+        {
+          "address": "0xdab3ebeb7ceab58e39e2923582bf8b97fe2e77ba",
+          "amount": "1940"
+        }
+      ]
+    }
   ]
 }

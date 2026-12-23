@@ -104,6 +104,36 @@ describe("deploymentPayoutClaims", () => {
   });
 });
 
+describe("make-up payouts", () => {
+  const holder = "0x2EFD763534715Af4478103Ca775BFb2a15F156a0";
+  const deployment = {
+    cashdropManualPayouts: [
+      {
+        txHash: "0xdd99",
+        executedAt: "2026-12-23T04:07:00.000Z",
+        coversDistributions: ["2026-12-22", "2026-12-23"],
+        entries: [{ address: holder.toLowerCase(), amount: "39125" }],
+      },
+    ],
+  } as unknown as Deployment;
+
+  it("lists the transfer for its recipient, tagged as make-up", () => {
+    expect(deploymentPayoutClaims(deployment, holder)).toEqual([
+      {
+        t: Date.parse("2026-12-23T04:07:00.000Z"),
+        usdc: 0.039125,
+        txHash: "0xdd99",
+        kind: "makeup",
+        since: Date.parse("2026-12-22T00:00:00.000Z"),
+      },
+    ]);
+  });
+
+  it("does not show it to anyone else", () => {
+    expect(deploymentPayoutClaims(deployment, "0x0000000000000000000000000000000000000001")).toEqual([]);
+  });
+});
+
 describe("formatUsdcDisplay", () => {
   it("shows micro amounts with 6 decimals", () => {
     expect(formatUsdcDisplay(0.007088)).toBe("0.007088");

@@ -57,7 +57,7 @@ export function AccruingRewardsCard({ className, compact = false }: AccruingRewa
         </div>
       ) : null}
 
-      {accruing.isAccruing && !accruing.isLoading ? (
+      {accruing.isAccruing && !accruing.isLoading && Number(accruing.ratePerMinuteFormatted) > 0 ? (
         <div className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-zinc-400", compact ? "mt-2" : "mt-3")}>
           <span className="tabular-nums">
             <span className="text-emerald-400/90">+{accruing.ratePerSecondFormatted}</span>{" "}
