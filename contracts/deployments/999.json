@@ -45,38 +45,38 @@
   "airdropEntries": [
     {
       "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
-      "amount": "26799",
+      "amount": "35605",
       "minShares": "1"
     },
     {
       "address": "0x5E450488017Dda204999213F672853039E01eBD5",
-      "amount": "3437733",
+      "amount": "4567367",
       "minShares": "1"
     },
     {
       "address": "0xC2c096D50326555485f34374C2a1177F013BC206",
-      "amount": "1394742",
+      "amount": "1853052",
       "minShares": "1"
     },
     {
       "address": "0xEFD8010bc6903699220962Fd30b859c30Be63968",
-      "amount": "13455211",
+      "amount": "17876573",
       "minShares": "1"
     },
     {
       "address": "0xF35208BfAdc5f7d38334FD71f42FdDC7eeB85b55",
-      "amount": "32453",
+      "amount": "43117",
       "minShares": "1"
     },
     {
       "address": "0xf4a2CE37a4C89281Bf89d4C475B169d935510835",
-      "amount": "23217936",
+      "amount": "30847316",
       "minShares": "1"
     }
   ],
   "cashdropWeightCheckpoint": {
-    "blockNumber": "54527180",
-    "timestamp": "1797890520",
+    "blockNumber": "54615020",
+    "timestamp": "1797976920",
     "balances": {
       "0x0196f2949fbce973d54d2047e3b8bfade06e8cec": "31361221",
       "0x5e450488017dda204999213f672853039e01ebd5": "4022958422",
@@ -87,35 +87,16 @@
     }
   },
   "lastCashdropDistribution": {
-    "distributionId": "0x19b29724b16b4bb25039248f11894e39ac07ebdad0873f8195e1be155de9965e",
-    "txHash": "0xca788b093ccf0186466467b67023e0a8b46b9dd8de06b3663302aa4d2635f352",
-    "amount": "41564874",
+    "distributionId": "0xa38a50d637b79d6fae89549a9385f37f425098a307a069d064b776b0614a07fc",
+    "txHash": "0xc3eb682599088ad4b8b6f1009e43893a42111d5c98500cc6c535ba4b2dff1cb6",
+    "amount": "55223030",
     "entries": 6,
-    "executedAt": "2026-12-22T00:02:00.738Z",
-    "harvestBlock": "54527180",
-    "harvestTimestamp": "1797890520",
+    "executedAt": "2026-12-23T00:02:04.719Z",
+    "harvestBlock": "54615020",
+    "harvestTimestamp": "1797976920",
     "timeWeighted": false
   },
   "cashdropDistributionHistory": [
-    {
-      "distributionId": "0x71e2387968f17718d67716a9ceea9d8b6407b35725a2823ad4e0746d0bb9cf14",
-      "txHash": "0x98db92f9befb7cbf123df7e8acc96503e956ac16ecbc232608995f32f94f6abb",
-      "executedAt": "2026-08-11T00:05:03.979Z",
-      "entries": [
-        {
-          "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
-          "amount": "24087"
-        },
-        {
-          "address": "0x163E1E73ae3aE62634E11C6A5540618CB32C74b0",
-          "amount": "22634967"
-        },
-        {
-          "address": "0xF35208BfAdc5f7d38334FD71f42FdDC7eeB85b55",
-          "amount": "29169"
-        }
-      ]
-    },
     {
       "distributionId": "0x1fcd2dc1c026d442d91f1b344f2137f4c0399df17796d87289201b96d7fd6199",
       "txHash": "0x9360f7283bf94fdd2061eefe37f8071ca080856b62dcd73c41b545152709f009",
@@ -3742,6 +3723,37 @@
         {
           "address": "0xf4a2CE37a4C89281Bf89d4C475B169d935510835",
           "amount": "23217936"
+        }
+      ]
+    },
+    {
+      "distributionId": "0xa38a50d637b79d6fae89549a9385f37f425098a307a069d064b776b0614a07fc",
+      "txHash": "0xc3eb682599088ad4b8b6f1009e43893a42111d5c98500cc6c535ba4b2dff1cb6",
+      "executedAt": "2026-12-23T00:02:04.719Z",
+      "entries": [
+        {
+          "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
+          "amount": "35605"
+        },
+        {
+          "address": "0x5E450488017Dda204999213F672853039E01eBD5",
+          "amount": "4567367"
+        },
+        {
+          "address": "0xC2c096D50326555485f34374C2a1177F013BC206",
+          "amount": "1853052"
+        },
+        {
+          "address": "0xEFD8010bc6903699220962Fd30b859c30Be63968",
+          "amount": "17876573"
+        },
+        {
+          "address": "0xF35208BfAdc5f7d38334FD71f42FdDC7eeB85b55",
+          "amount": "43117"
+        },
+        {
+          "address": "0xf4a2CE37a4C89281Bf89d4C475B169d935510835",
+          "amount": "30847316"
         }
       ]
     }
