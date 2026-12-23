@@ -22,12 +22,20 @@
       "shares": "31361221"
     },
     {
+      "address": "0x2efd763534715af4478103ca775bfb2a15f156a0",
+      "shares": "19670706"
+    },
+    {
       "address": "0x5e450488017dda204999213f672853039e01ebd5",
       "shares": "4022958422"
     },
     {
       "address": "0xc2c096d50326555485f34374c2a1177f013bc206",
       "shares": "1632177007"
+    },
+    {
+      "address": "0xdab3ebeb7ceab58e39e2923582bf8b97fe2e77ba",
+      "shares": "975755"
     },
     {
       "address": "0xefd8010bc6903699220962fd30b859c30be63968",
