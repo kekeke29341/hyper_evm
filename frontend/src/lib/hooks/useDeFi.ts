@@ -259,6 +259,7 @@ export function usePoolStats() {
       !deployment ||
       !whype ||
       positionAmounts === undefined ||
+      adapterToken0 === undefined ||
       vaultIdleHype === undefined ||
       vaultUsdcBalRaw === undefined ||
       pendingRewards === undefined ||

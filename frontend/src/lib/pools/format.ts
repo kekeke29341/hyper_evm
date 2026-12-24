@@ -1,19 +1,9 @@
-import { formatUnits } from "viem";
 import type { PoolDeployment } from "@/lib/contracts";
 
 /** priceDiv = 10^(baseDec + 18 − quoteDec) */
 export function priceDivFor(pool: PoolDeployment): bigint {
   const exp = BigInt(pool.baseDecimals) + 18n - BigInt(pool.quoteDecimals);
   return 10n ** exp;
-}
-
-export function formatTokenAmount(raw: bigint, decimals: number, maxFrac = 4): string {
-  const s = formatUnits(raw, decimals);
-  const n = parseFloat(s);
-  if (!Number.isFinite(n)) return "0";
-  if (n === 0) return "0";
-  if (n < 0.0001) return n.toExponential(2);
-  return n.toLocaleString(undefined, { maximumFractionDigits: maxFrac });
 }
 
 /** Adapter ref price: quote-per-base × 1e18 */

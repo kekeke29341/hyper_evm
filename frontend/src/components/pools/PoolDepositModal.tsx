@@ -8,10 +8,11 @@ import { usePoolContext } from "@/lib/pools/PoolContext";
 import {
   usePoolDeposit,
   usePoolTokenBalance,
-  useWrapNativeHype,
   type PoolDepositSide,
 } from "@/lib/hooks/usePoolVault";
-import { displayBaseSymbol, displayQuoteSymbol } from "@/lib/pools/format";
+import { WrapHypePanel } from "@/components/deposit/WrapHypePanel";
+import { displayBaseSymbol } from "@/lib/pools/format";
+import { formatBalanceLabel, parseAmount } from "@/lib/tokens/nativeHype";
 import { cn } from "@/lib/utils";
 
 export function PoolDepositModal({
@@ -23,19 +24,19 @@ export function PoolDepositModal({
   onClose: () => void;
   onSuccess?: () => void;
 }) {
-  const { pool } = usePoolContext();
-  const quoteSym = displayQuoteSymbol(pool);
+  const { pool, chainId } = usePoolContext();
+  // Deposits pull the ERC-20 (WHYPE), so name it as such; native HYPE has its own panel below.
+  const quoteSym = pool.quoteSymbol ?? "quote";
+  const quoteIsWhype = pool.quoteSymbol === "WHYPE";
   const baseSym = displayBaseSymbol(pool);
 
   const quoteBal = usePoolTokenBalance(pool.quoteToken, pool.quoteDecimals);
   const baseBal = usePoolTokenBalance(pool.baseToken, pool.baseDecimals);
   const { deposit, isPending } = usePoolDeposit();
-  const { wrap, isPending: wrapping } = useWrapNativeHype();
 
   const [mounted, setMounted] = useState(false);
   const [side, setSide] = useState<PoolDepositSide>("quote");
   const [amount, setAmount] = useState("");
-  const [wrapAmount, setWrapAmount] = useState("0.01");
 
   useEffect(() => setMounted(true), []);
 
@@ -46,20 +47,15 @@ export function PoolDepositModal({
     }
   }, [open]);
 
-  const balance = side === "quote" ? quoteBal.formatted : baseBal.formatted;
-  const balanceNum = parseFloat(balance) || 0;
-  const amountNum = parseFloat(amount) || 0;
-  const canSubmit = amountNum > 0 && amountNum <= balanceNum;
+  const balance = side === "quote" ? quoteBal : baseBal;
+  const decimals = side === "quote" ? pool.quoteDecimals : pool.baseDecimals;
+  const amountRaw = parseAmount(amount, decimals);
+  const canSubmit = amountRaw > 0n && balance.raw !== undefined && amountRaw <= balance.raw;
 
   const handleDeposit = async () => {
     await deposit(side, amount);
     onSuccess?.();
     onClose();
-  };
-
-  const handleWrap = async () => {
-    await wrap(wrapAmount);
-    quoteBal.refetch();
   };
 
   if (!mounted) return null;
@@ -107,28 +103,12 @@ export function PoolDepositModal({
             </div>
 
             <p className="text-xs text-zinc-500 mb-2">
-              Wallet balance: {balance} {side === "quote" ? quoteSym : baseSym}
+              Wallet balance: {formatBalanceLabel(balance.raw, decimals)} {side === "quote" ? quoteSym : baseSym}
             </p>
 
-            {side === "quote" && balanceNum < 0.001 && (
-              <div className="mb-3 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-100">
-                <p className="mb-2">Need WHYPE? Wrap native HYPE first:</p>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={wrapAmount}
-                    onChange={(e) => setWrapAmount(e.target.value.replace(/[^0-9.]/g, ""))}
-                    className="flex-1 px-2 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-white"
-                  />
-                  <button
-                    type="button"
-                    disabled={wrapping}
-                    onClick={handleWrap}
-                    className="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-semibold"
-                  >
-                    {wrapping ? "…" : "Wrap"}
-                  </button>
-                </div>
+            {side === "quote" && quoteIsWhype && (
+              <div className="mb-3">
+                <WrapHypePanel whype={pool.quoteToken} chainId={chainId} onWrapped={() => quoteBal.refetch()} />
               </div>
             )}
 
@@ -142,7 +122,7 @@ export function PoolDepositModal({
             />
             <button
               type="button"
-              onClick={() => setAmount(balance)}
+              onClick={() => setAmount(balance.exact)}
               className="text-[10px] text-violet-400 hover:text-violet-300 mb-4"
             >
               MAX

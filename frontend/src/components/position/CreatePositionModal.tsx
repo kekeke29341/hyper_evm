@@ -7,7 +7,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, X, Loader2, ChevronRight } from "lucide-react";
 import { PROJECT_X_POOL } from "@/lib/constants";
 import { useI18n } from "@/lib/i18n";
-import { useTokenBalance } from "@/lib/hooks/useDeFi";
+import { WrapHypePanel } from "@/components/deposit/WrapHypePanel";
+import { useDeployment, useTokenBalance } from "@/lib/hooks/useDeFi";
+import { useEffectiveChainId } from "@/lib/hooks/useEffectiveChainId";
+import { useNativeHypeBalance } from "@/lib/hooks/useNativeHype";
+import { formatBalanceLabel } from "@/lib/tokens/nativeHype";
 import { usePoolApr } from "@/lib/hooks/usePoolApr";
 import {
   formatUsd,
@@ -37,6 +41,9 @@ export function CreatePositionModal({
   mode?: "create" | "add";
 }) {
   const { t } = useI18n();
+  const chainId = useEffectiveChainId();
+  const deployment = useDeployment();
+  const nativeBal = useNativeHypeBalance(chainId);
   const khypeBal = useTokenBalance("kHYPE");
   const usdcBal = useTokenBalance("USDC");
   const livePoolApr = usePoolApr();
@@ -62,10 +69,12 @@ export function CreatePositionModal({
   const bounds = managedRangeBounds(price);
   const priceLabel = formatHypeSpotPrice(priceUsd, priceLoading, t("common.loading"));
   const sourceToken: "kHYPE" | "USDC" = funding === "wallet-khype" ? "kHYPE" : "USDC";
-  const balance = funding === "wallet-khype" ? khypeBal.balance : usdcBal.balance;
+  const isHype = sourceToken === "kHYPE";
+  const { balance, raw: balanceRaw } = isHype ? khypeBal : usdcBal;
+  const tokenLabel = isHype ? "WHYPE" : "USDC";
   const amountNum = parseFloat(amount) || 0;
-  const selectedBalanceNum = parseFloat(balance || "0") || 0;
-  const selectedWalletBalanceEmpty = funding !== "vault" && selectedBalanceNum <= 0;
+  const selectedWalletBalanceEmpty =
+    funding !== "vault" && balanceRaw === 0n && (!isHype || nativeBal.raw === 0n);
 
   const canSubmit =
     priceReady && funding !== "vault" && amountNum > 0 && amountNum <= parseFloat(balance || "0");
@@ -216,9 +225,18 @@ export function CreatePositionModal({
                     </div>
                     <p className="mt-2 text-xs text-zinc-500">
                       ≈ {formatUsd(sourceToken === "USDC" ? amountNum : amountNum * price)} ·{" "}
-                      {t("common.balance")}: {balance} {sourceToken}
+                      {t("common.balance")}: {formatBalanceLabel(balanceRaw, isHype ? 18 : 6)} {tokenLabel}
                     </p>
                   </div>
+                  {isHype && (
+                    <div className="mt-2">
+                      <WrapHypePanel
+                        whype={deployment?.tokenKHYPE}
+                        chainId={chainId}
+                        onWrapped={() => khypeBal.refetch()}
+                      />
+                    </div>
+                  )}
                   {selectedWalletBalanceEmpty && (
                     <div className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[11px] text-amber-100">
                       <div className="flex items-start gap-2">
@@ -253,7 +271,7 @@ export function CreatePositionModal({
                 <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-2 text-sm">
                   <p className="text-white font-medium">{PROJECT_X_POOL.pair}</p>
                   <p className="text-zinc-400">
-                    {amount} {sourceToken === "kHYPE" ? "HYPE" : sourceToken} → Vault
+                    {amount} {tokenLabel} → Vault
                   </p>
                   <p className="text-[10px] text-zinc-500">{t("position.feeSplitFootnote")}</p>
                 </div>

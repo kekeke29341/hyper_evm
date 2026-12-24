@@ -6,10 +6,12 @@ import { AlertTriangle, Loader2, Vault, Wallet } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { tabPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
+import { formatBalanceLabel } from "@/lib/tokens/nativeHype";
 
 export function VaultPanel({
-  khypeBalance,
-  usdcBalance,
+  hypeRaw,
+  whypeRaw,
+  usdcRaw,
   hasVault,
   vaultShares,
   vaultValueUsd,
@@ -21,8 +23,10 @@ export function VaultPanel({
   withdrawing,
   defaultMode = "deposit",
 }: {
-  khypeBalance: string;
-  usdcBalance: string;
+  /** Native HYPE; undefined while loading or when the read failed. */
+  hypeRaw: bigint | undefined;
+  whypeRaw: bigint | undefined;
+  usdcRaw: bigint | undefined;
   hasVault: boolean;
   vaultShares: string;
   vaultValueUsd: number;
@@ -39,7 +43,7 @@ export function VaultPanel({
   const [withdrawShares, setWithdrawShares] = useState("");
   const hasUserPosition = parseFloat(vaultShares) > 0;
   const hasNoWalletDepositBalance =
-    isConnected && hasVault && numericBalance(khypeBalance) <= 0 && numericBalance(usdcBalance) <= 0;
+    isConnected && hasVault && hypeRaw === 0n && whypeRaw === 0n && usdcRaw === 0n;
 
   useEffect(() => {
     if (defaultMode === "withdraw" && hasUserPosition) {
@@ -87,8 +91,9 @@ export function VaultPanel({
           <span>
             {t("position.walletBalance")}:{" "}
             {t("position.walletBalancesBoth")
-              .replace("{hype}", khypeBalance || "0")
-              .replace("{usdc}", usdcBalOrZero(usdcBalance))}
+              .replace("{hype}", formatBalanceLabel(hypeRaw, 18))
+              .replace("{whype}", formatBalanceLabel(whypeRaw, 18))
+              .replace("{usdc}", formatBalanceLabel(usdcRaw, 6))}
           </span>
         </div>
         {hasNoWalletDepositBalance && (
@@ -173,14 +178,4 @@ export function VaultPanel({
       </button>
     </div>
   );
-}
-
-function usdcBalOrZero(bal: string): string {
-  const n = parseFloat(bal);
-  return Number.isFinite(n) ? bal : "0";
-}
-
-function numericBalance(bal: string): number {
-  const n = parseFloat(bal);
-  return Number.isFinite(n) ? n : 0;
 }

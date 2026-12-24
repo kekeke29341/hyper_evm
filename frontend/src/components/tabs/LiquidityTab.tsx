@@ -23,6 +23,7 @@ import {
   useHarvestFees,
 } from "@/lib/hooks/useDeFi";
 import { useEffectiveChainId } from "@/lib/hooks/useEffectiveChainId";
+import { useNativeHypeBalance } from "@/lib/hooks/useNativeHype";
 import { useAlternateChainVaultBalance } from "@/lib/hooks/useAlternateChainVaultBalance";
 import { usePoolApr } from "@/lib/hooks/usePoolApr";
 
@@ -32,6 +33,7 @@ export function LiquidityTab() {
   const chainId = useEffectiveChainId();
   const deployment = useDeployment();
   const pool = usePoolStats();
+  const hypeBal = useNativeHypeBalance(chainId);
   const khypeBal = useTokenBalance("kHYPE");
   const usdcBal = useTokenBalance("USDC");
   const { balance: lpBalance, hasPosition, refetch: refetchLp } = useLpBalance();
@@ -80,10 +82,11 @@ export function LiquidityTab() {
       showToast(t("position.withdrawSuccess"));
       vaultStats.refetch();
       vaultBalance.refetch();
+      hypeBal.refetch();
       khypeBal.refetch();
       usdcBal.refetch();
     }
-  }, [withdrawVaultSuccess, showToast, t, vaultStats, vaultBalance, khypeBal, usdcBal]);
+  }, [withdrawVaultSuccess, showToast, t, vaultStats, vaultBalance, hypeBal, khypeBal, usdcBal]);
 
   useEffect(() => {
     if (harvestFeesSuccess) {
@@ -119,6 +122,7 @@ export function LiquidityTab() {
       });
       setHistory(next);
       refetchLp();
+      hypeBal.refetch();
       khypeBal.refetch();
       usdcBal.refetch();
       vaultStats.refetch();
@@ -220,8 +224,9 @@ export function LiquidityTab() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="space-y-4">
           <VaultPanel
-            khypeBalance={khypeBal.balance}
-            usdcBalance={usdcBal.balance}
+            hypeRaw={hypeBal.raw}
+            whypeRaw={khypeBal.raw}
+            usdcRaw={usdcBal.raw}
             hasVault={vaultStats.hasVault}
             vaultShares={vaultBalance.shares}
             vaultValueUsd={vaultBalance.valueUsd}

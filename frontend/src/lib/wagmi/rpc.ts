@@ -28,6 +28,7 @@ const RPC_URLS: Record<number, readonly string[]> = {
   ],
   [HYPER_EVM_MAINNET]: [
     process.env.NEXT_PUBLIC_MAINNET_RPC ?? "https://rpc.hyperliquid.xyz/evm",
+    "https://hyperliquid.drpc.org",
   ],
 };
 

@@ -12,7 +12,7 @@ import { formatUnits, parseUnits, zeroAddress } from "viem";
 import { abis } from "@/lib/contracts";
 import { ensureExactAllowance } from "@/lib/erc20";
 import { usePoolContext } from "@/lib/pools/PoolContext";
-import { formatQuotePerBase, formatTokenAmount } from "@/lib/pools/format";
+import { formatQuotePerBase } from "@/lib/pools/format";
 
 function usePoolReadContract(config: Parameters<typeof useReadContract>[0]) {
   const { chainId } = usePoolContext();
@@ -33,7 +33,8 @@ export function usePoolTokenBalance(token: `0x${string}` | undefined, decimals: 
   const raw = data as bigint | undefined;
   return {
     raw,
-    formatted: raw !== undefined ? formatTokenAmount(raw, decimals) : "0",
+    /** Exact, unrounded amount — safe to deposit. Use formatBalanceLabel(raw) for display. */
+    exact: raw !== undefined ? formatUnits(raw, decimals) : "0",
     refetch,
     isLoading,
   };
@@ -244,48 +245,6 @@ export function usePoolWithdraw() {
   );
 
   return { withdraw, isPending: isPending || isConfirming, isSuccess, hash };
-}
-
-export function useWrapNativeHype() {
-  const { pool, chainId } = usePoolContext();
-  const { address } = useConnection();
-  const publicClient = usePublicClient({ chainId });
-  const { writeContractAsync, isPending } = useWriteContract();
-  const [hash, setHash] = useState<`0x${string}` | undefined>();
-  const [isConfirming, setIsConfirming] = useState(false);
-
-  const wrap = useCallback(
-    async (amountHype: string) => {
-      if (!address || !publicClient) throw new Error("Wallet not connected");
-      setIsConfirming(true);
-      try {
-        const value = parseUnits(amountHype, 18);
-        const txHash = await writeContractAsync({
-          address: pool.quoteToken,
-          abi: [
-            {
-              name: "deposit",
-              type: "function",
-              stateMutability: "payable",
-              inputs: [],
-              outputs: [],
-            },
-          ],
-          functionName: "deposit",
-          value,
-          chainId,
-        });
-        setHash(txHash);
-        await publicClient.waitForTransactionReceipt({ hash: txHash });
-        return txHash;
-      } finally {
-        setIsConfirming(false);
-      }
-    },
-    [address, chainId, pool.quoteToken, publicClient, writeContractAsync]
-  );
-
-  return { wrap, isPending: isPending || isConfirming, hash };
 }
 
 export function usePoolVaultLive(): boolean {
