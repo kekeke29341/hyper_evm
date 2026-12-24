@@ -11,14 +11,6 @@ export type PoolMetricsInput = {
   volume24hUsd?: number;
 };
 
-export function poolPriceUsdcPerHype(reserveHype: number, reserveUsdc: number): number {
-  if (reserveHype <= 0) return 0;
-  return reserveUsdc / reserveHype;
-}
-
-/** @deprecated use poolPriceUsdcPerHype */
-export const poolPriceUsdcPerKhype = poolPriceUsdcPerHype;
-
 export function poolTvlUsd(reserveHype: number, reserveUsdc: number): number {
   return reserveUsdc * 2;
 }
@@ -67,15 +59,16 @@ export function formatUsd(n: number): string {
   return `$${n.toFixed(2)}`;
 }
 
+/** Needs the spot price: a concentrated (V3) position is rarely 50/50, so reserves do not imply a price. */
 export function positionValueUsd(
   vaultShares: number,
   totalShares: number,
   reserveHype: number,
-  reserveUsdc: number
+  reserveUsdc: number,
+  priceUsd: number
 ): number {
   const { hype, usdc } = positionTokenAmounts(vaultShares, totalShares, reserveHype, reserveUsdc);
-  const price = poolPriceUsdcPerHype(reserveHype, reserveUsdc);
-  return hype * price + usdc;
+  return hype * priceUsd + usdc;
 }
 
 /** Fixed managed range bounds for display (all users share +10% / −17%) */

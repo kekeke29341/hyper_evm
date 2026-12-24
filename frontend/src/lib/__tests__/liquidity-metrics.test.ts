@@ -3,17 +3,12 @@ import {
   estimatedNetApy,
   formatHypeSpotPrice,
   formatRangeBound,
-  poolPriceUsdcPerKhype,
   positionValueUsd,
   rangeBounds,
   splitZapAmount,
 } from "@/lib/liquidity/metrics";
 
 describe("liquidity metrics", () => {
-  it("calculates pool price", () => {
-    expect(poolPriceUsdcPerKhype(100, 2000)).toBe(20);
-  });
-
   it("computes asymmetric range bounds (+10% / −17%)", () => {
     const b = rangeBounds(2000, 10, 17);
     expect(b.lower).toBe(1660);
@@ -30,9 +25,9 @@ describe("liquidity metrics", () => {
     expect(estimatedNetApy(75, 6000)).toBe(45);
   });
 
-  it("values LP position from reserves", () => {
-    const v = positionValueUsd(10, 100, 50, 1000);
-    expect(v).toBeCloseTo(5 * 20 + 100, 2);
+  it("values an unbalanced LP position at the spot price, not the reserve ratio", () => {
+    const v = positionValueUsd(10, 100, 50, 1000, 12);
+    expect(v).toBeCloseTo(5 * 12 + 100, 2);
   });
 
   it("formatHypeSpotPrice avoids zero while loading", () => {

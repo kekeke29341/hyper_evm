@@ -8,7 +8,6 @@ import {
   formatUsd,
   positionTokenAmounts,
   positionValueUsd,
-  poolPriceUsdcPerKhype,
 } from "@/lib/liquidity/metrics";
 
 export function ActivePositionPanel({
@@ -52,9 +51,8 @@ export function ActivePositionPanel({
 }) {
   const { t } = useI18n();
   const priceReady = !spotPriceLoading && spotPriceUsd > 0;
-  const price = priceReady ? spotPriceUsd : poolPriceUsdcPerKhype(reserveKhype, reserveUsdc);
   const { hype, usdc } = positionTokenAmounts(lpBalance, totalSupply, reserveKhype, reserveUsdc);
-  const valueUsd = positionValueUsd(lpBalance, totalSupply, reserveKhype, reserveUsdc);
+  const valueUsd = positionValueUsd(lpBalance, totalSupply, reserveKhype, reserveUsdc, spotPriceUsd);
   // Net user estimate = live pool APR × 60% user share. No concentration multiplier —
   // it double-counted range narrowing on top of an already-concentrated pool APR.
   const estApy = estimatedNetApy(poolApr);
@@ -73,11 +71,11 @@ export function ActivePositionPanel({
       <div className="mt-1 space-y-2 text-xs">
         <div className="flex justify-between">
           <span className="text-zinc-500">{t("position.positionValue")}</span>
-          <span className="text-white font-semibold tabular-nums">{formatUsd(valueUsd)}</span>
+          <span className="text-white font-semibold tabular-nums">{priceReady ? formatUsd(valueUsd) : "—"}</span>
         </div>
         <div className="flex justify-between text-zinc-400">
           <span>{hype.toFixed(4)} HYPE</span>
-          <span className="tabular-nums">{formatUsd(hype * price)}</span>
+          <span className="tabular-nums">{priceReady ? formatUsd(hype * spotPriceUsd) : "—"}</span>
         </div>
         <div className="flex justify-between text-zinc-400">
           <span>{usdc.toFixed(2)} USDC</span>
