@@ -70,6 +70,58 @@ export function buildCashdropEntries({ holders, pending, totalShares, referrers 
   return normalizeCashdropEntries(raw, pending);
 }
 
+/**
+ * Add operator-registered referrals ([{ referee, referrer }]) to the on-chain bindings. On-chain
+ * wins. Bad rows are skipped with a warning: a typo must never stop everyone's payout.
+ */
+export function mergeManualReferrals(onChain, list) {
+  const referrers = new Map(onChain);
+  const warnings = [];
+  let applied = 0;
+  for (const row of Array.isArray(list) ? list : []) {
+    let referee, referrer;
+    try {
+      referee = getAddress(row.referee);
+      referrer = getAddress(row.referrer);
+    } catch {
+      warnings.push(`invalid address in ${JSON.stringify(row)}`);
+      continue;
+    }
+    const key = referee.toLowerCase();
+    if (referrers.has(key)) continue;
+    if (referee === referrer || referrers.get(referrer.toLowerCase())?.toLowerCase() === key) {
+      warnings.push(`self or mutual referral ${referee} -> ${referrer}`);
+      continue;
+    }
+    referrers.set(key, referrer);
+    applied++;
+  }
+  return { referrers, applied, warnings };
+}
+
+/**
+ * Commission each referrer earned per referee inside buildCashdropEntries' result (same scaling to
+ * `pending`). Record only: payouts always come from buildCashdropEntries.
+ */
+export function referralCommissions({ holders, pending, totalShares, referrers = new Map() }) {
+  if (totalShares === 0n || pending === 0n) return [];
+  let rawSum = 0n;
+  const rows = [];
+  for (const holder of holders) {
+    const base = (BigInt(holder.shares) * pending) / totalShares;
+    if (base === 0n) continue;
+    rawSum += base;
+    const referrer = referrers.get(holder.address.toLowerCase());
+    if (!referrer || referrer.toLowerCase() === holder.address.toLowerCase()) continue;
+    const commission = (base * REFERRER_BONUS_BPS) / 10_000n;
+    rawSum += (base * REFEREE_BOOST_BPS) / 10_000n + commission;
+    rows.push({ referee: getAddress(holder.address), referrer: getAddress(referrer), commission });
+  }
+  return rows
+    .map(({ referee, referrer, commission }) => ({ referee, referrer, amount: (commission * pending) / rawSum }))
+    .filter((r) => r.amount > 0n);
+}
+
 export async function fetchReferrerMap(publicClient, registryAddress, holders, clients = []) {
   const map = new Map();
   const zero = "0x0000000000000000000000000000000000000000";

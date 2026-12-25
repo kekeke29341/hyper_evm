@@ -1,11 +1,10 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { TxHashLink } from "@/components/ui/TxHashLink";
 import { explorerAddressUrl } from "@/lib/explorer";
 import { useEffectiveChainId } from "@/lib/hooks/useEffectiveChainId";
 import { useI18n } from "@/lib/i18n";
-import type { ReferralPayoutRecord } from "@/lib/referral/commissionHistory";
+import type { ReferralPayoutRow } from "@/lib/referral/payouts";
 import { shortenAddress } from "@/lib/utils";
 
 function formatUsdc(n: number): string {
@@ -22,25 +21,14 @@ function formatDate(ts: number, locale: string): string {
 
 function PayoutTable({
   rows,
-  loading,
   emptyLabel,
   amountHeader,
 }: {
-  rows: ReferralPayoutRecord[];
-  loading: boolean;
+  rows: ReferralPayoutRow[];
   emptyLabel: string;
   amountHeader: string;
 }) {
   const { t, locale } = useI18n();
-
-  if (loading && rows.length === 0) {
-    return (
-      <p className="text-xs text-zinc-500 py-4 text-center">
-        <Loader2 className="w-4 h-4 animate-spin inline mr-2" />
-        {t("common.loading")}
-      </p>
-    );
-  }
 
   if (!rows.length) {
     return <p className="text-xs text-zinc-500 py-4 text-center">{emptyLabel}</p>;
@@ -58,19 +46,15 @@ function PayoutTable({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.txHash ?? row.t} className="border-t border-zinc-800">
+            <tr key={row.txHash} className="border-t border-zinc-800">
               <td className="py-2 px-3 text-zinc-400 text-xs whitespace-nowrap">
                 {formatDate(row.t, locale)}
               </td>
               <td className="py-2 px-3 text-right text-emerald-400 font-medium tabular-nums whitespace-nowrap">
-                {formatUsdc(row.usdc)} USDC
+                {formatUsdc(row.amount)} {row.symbol}
               </td>
               <td className="py-2 px-3 text-right">
-                {row.txHash ? (
-                  <TxHashLink hash={row.txHash} />
-                ) : (
-                  <span className="text-zinc-600 text-xs">—</span>
-                )}
+                <TxHashLink hash={row.txHash} />
               </td>
             </tr>
           ))}
@@ -84,14 +68,12 @@ export function ReferralPayoutHistory({
   boundReferrer,
   referrerHistory,
   referrerContributionHistory,
-  onChainLoading,
   hasReferrerHistory,
   hasContributionHistory,
 }: {
   boundReferrer: `0x${string}` | null | undefined;
-  referrerHistory: ReferralPayoutRecord[];
-  referrerContributionHistory: ReferralPayoutRecord[];
-  onChainLoading: boolean;
+  referrerHistory: ReferralPayoutRow[];
+  referrerContributionHistory: ReferralPayoutRow[];
   hasReferrerHistory: boolean;
   hasContributionHistory: boolean;
 }) {
@@ -124,7 +106,6 @@ export function ReferralPayoutHistory({
           </p>
           <PayoutTable
             rows={referrerContributionHistory}
-            loading={onChainLoading}
             emptyLabel={t("affiliate.referrerEarningsEmpty")}
             amountHeader={t("affiliate.referrerEarningsAmount")}
           />
@@ -140,7 +121,6 @@ export function ReferralPayoutHistory({
           <p className="text-[10px] text-zinc-600 mb-3">{t("affiliate.yourCommissionHistorySub")}</p>
           <PayoutTable
             rows={referrerHistory}
-            loading={onChainLoading}
             emptyLabel={t("affiliate.commissionHistoryEmpty")}
             amountHeader={t("affiliate.commissionAmount")}
           />

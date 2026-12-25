@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { captureReferralFromLocation } from "@/lib/referral/codeStorage";
+import { ReferralInviteBanner } from "@/components/affiliate/ReferralInviteBanner";
 import { Header, Footer } from "@/components/layout/Header";
 import { TabHero } from "@/components/layout/TabHero";
 import { OnboardingModal } from "@/components/layout/OnboardingModal";
@@ -37,10 +37,6 @@ export default function AppShell({ activeTab }: { activeTab: TabId }) {
     window.scrollTo(0, 0);
   }, [activeTab]);
 
-  useEffect(() => {
-    captureReferralFromLocation();
-  }, []);
-
   return (
     <div className="min-h-screen flex flex-col">
       <Header activeTab={activeTab} />
@@ -48,6 +44,7 @@ export default function AppShell({ activeTab }: { activeTab: TabId }) {
         <NetworkSwitchBanner />
         <MainnetFundsBanner />
         <TestnetGuideBanner />
+        <ReferralInviteBanner className="max-w-6xl mx-auto mb-4" />
         <TabHero activeTab={activeTab} />
         <AnimatePresence mode="wait">
           <motion.div

@@ -22,7 +22,6 @@ import { ensureExactAllowance } from "@/lib/erc20";
 import { formatUsdcDisplay } from "@/lib/earnings/deploymentPayouts";
 import { useCashdropPayoutClaims } from "@/lib/hooks/useCashdropPayoutClaims";
 import { useEffectiveChainId } from "@/lib/hooks/useEffectiveChainId";
-import { defaultChain } from "@/lib/wagmi/config";
 import { useI18n } from "@/lib/i18n";
 import { positionTokenAmounts } from "@/lib/liquidity/metrics";
 import { compositionFromRefPrice, mapAdapterTokenAmounts } from "@/lib/liquidity/composition";
@@ -96,50 +95,6 @@ export function useAddLiquidity() {
 /** @deprecated Use useVaultWithdraw */
 export function useRemoveLiquidity() {
   return { removeLiquidity: async () => {}, isPending: false, isSuccess: false, hash: undefined };
-}
-
-export function useBindReferrer() {
-  const chainId = defaultChain.id;
-  const deployment = getDeployment(chainId);
-  const { writeContractAsync, data: hash, isPending } = useWriteContract();
-  const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash });
-
-  const bindReferrer = useCallback(
-    async (referrer: `0x${string}`) => {
-      if (!deployment) throw new Error("Contracts not deployed on this network");
-      if (!deployment.referralRegistry) throw new Error("Referral registry not deployed");
-      await writeContractAsync({
-        chainId,
-        address: deployment.referralRegistry,
-        abi: abis.referral,
-        functionName: "bindReferrer",
-        args: [referrer],
-      });
-    },
-    [chainId, deployment, writeContractAsync]
-  );
-
-  return { bindReferrer, isPending: isPending || isConfirming, isSuccess, hash };
-}
-
-export function useRegisterReferrer() {
-  const chainId = defaultChain.id;
-  const deployment = getDeployment(chainId);
-  const { writeContractAsync, data: hash, isPending } = useWriteContract();
-  const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash });
-
-  const registerReferrer = useCallback(async () => {
-    if (!deployment) throw new Error("Contracts not deployed on this network");
-    if (!deployment.referralRegistry) throw new Error("Referral registry not deployed");
-    await writeContractAsync({
-      chainId,
-      address: deployment.referralRegistry,
-      abi: abis.referral,
-      functionName: "registerReferrer",
-    });
-  }, [chainId, deployment, writeContractAsync]);
-
-  return { registerReferrer, isPending: isPending || isConfirming, isSuccess, hash };
 }
 
 export function usePoolReserves() {

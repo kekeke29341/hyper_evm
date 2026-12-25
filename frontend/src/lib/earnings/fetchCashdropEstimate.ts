@@ -11,6 +11,7 @@ import {
 } from "@/lib/earnings/cashdropEstimate";
 import { scanVaultTransferLogs } from "@/lib/earnings/vaultLogScan";
 import type { ReferrerLookup } from "@/lib/referral/allocation";
+import { manualReferrals, manualReferrerOf } from "@/lib/referral/manual";
 
 const DEAD = "0x000000000000000000000000000000000000dEaD" as Address;
 const npmPositionsAbi = [
@@ -287,7 +288,9 @@ export async function fetchCashdropEstimate(params: {
   const eligibleShareSupply = totalSupply > deadShares ? totalSupply - deadShares : totalSupply;
   const poolUsdc6 = distributionPoolUsdc6(pendingUsdc6, uncollectedGrossUsdc6);
 
-  const referrer = await fetchReferrer(publicClient, deployment.referralRegistry, userAddress);
+  const referrer =
+    (await fetchReferrer(publicClient, deployment.referralRegistry, userAddress)) ??
+    manualReferrerOf(manualReferrals(chainId), userAddress);
   const referrers: ReferrerLookup | undefined = referrer
     ? new Map([[userAddress.toLowerCase(), referrer]])
     : undefined;

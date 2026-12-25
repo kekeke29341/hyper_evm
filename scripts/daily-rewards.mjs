@@ -14,7 +14,7 @@ import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 import { mergeScopeOntoDisk, resolveRewardScope } from "./lib/pool-config.mjs";
 
-import { buildCashdropEntries, fetchReferrerMap } from "./lib/referral-allocation.mjs";
+import { buildCashdropEntries, fetchReferrerMap, mergeManualReferrals, referralCommissions } from "./lib/referral-allocation.mjs";
 import {
   checkpointFromHolders,
   clearPendingCashdrop,
@@ -551,6 +551,19 @@ async function runDistributePhase(pendingState) {
     console.log("Referral registry not configured — pro-rata Cashdrop only");
   }
 
+  if (pending > 0n) {
+    const manualPath = path.join(root, `frontend/src/lib/contracts/deployments/manual-referrals-${CHAIN}.json`);
+    try {
+      const list = fs.existsSync(manualPath) ? JSON.parse(fs.readFileSync(manualPath, "utf8")) : [];
+      const manual = mergeManualReferrals(referrers, list);
+      referrers = manual.referrers;
+      console.log(`Manual referrals: ${manual.applied} applied of ${list.length}`);
+      for (const w of manual.warnings) console.warn(`WARN: manual referral skipped: ${w}`);
+    } catch (err) {
+      console.warn(`WARN: manual referrals ignored (${err.message})`);
+    }
+  }
+
   const currentEntries =
     pending > 0n
       ? buildCashdropEntries({
@@ -560,6 +573,13 @@ async function runDistributePhase(pendingState) {
           referrers,
         })
       : [];
+
+  const referrals = referralCommissions({
+    holders: allocationHolders,
+    pending,
+    totalShares: allocationTotal,
+    referrers,
+  }).map((r) => ({ ...r, amount: r.amount.toString() }));
 
   const entries = mergeCashdropEntries(currentEntries, carryoverEntries);
 
@@ -638,6 +658,7 @@ async function runDistributePhase(pendingState) {
     txHash: distributeReceipt.transactionHash,
     executedAt: state.lastCashdropDistribution.executedAt,
     entries: entries.map((e) => ({ address: e.address, amount: e.amount.toString() })),
+    ...(referrals.length ? { referrals } : {}),
   });
   delete state.merkleRoot;
   saveDeploymentJson();

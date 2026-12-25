@@ -1,10 +1,12 @@
 import { getAddress, type Address } from "viem";
 
 const PENDING_REFERRER_KEY = "hyperpool_pending_referrer";
+export const PENDING_REFERRER_EVENT = "hyperpool:pending-referrer";
 
 export function savePendingReferrerAddress(referrer: Address): void {
   if (typeof window === "undefined") return;
   localStorage.setItem(PENDING_REFERRER_KEY, getAddress(referrer));
+  window.dispatchEvent(new Event(PENDING_REFERRER_EVENT));
 }
 
 export function loadPendingReferrerAddress(): Address | null {
@@ -21,6 +23,7 @@ export function loadPendingReferrerAddress(): Address | null {
 export function clearPendingReferrerAddress(): void {
   if (typeof window === "undefined") return;
   localStorage.removeItem(PENDING_REFERRER_KEY);
+  window.dispatchEvent(new Event(PENDING_REFERRER_EVENT));
 }
 
 /** Shareable link — works on any device once the referrer is registered on-chain. */

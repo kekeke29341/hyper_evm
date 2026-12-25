@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, X, Loader2, ChevronRight } from "lucide-react";
 import { PROJECT_X_POOL } from "@/lib/constants";
 import { useI18n } from "@/lib/i18n";
+import { ReferralInviteBanner } from "@/components/affiliate/ReferralInviteBanner";
 import { WrapHypePanel } from "@/components/deposit/WrapHypePanel";
 import { useDeployment, useTokenBalance } from "@/lib/hooks/useDeFi";
 import { useEffectiveChainId } from "@/lib/hooks/useEffectiveChainId";
@@ -149,6 +150,7 @@ export function CreatePositionModal({
                   <div className="flex-1 overflow-y-auto overscroll-contain">
                     {step === "form" ? (
                       <div className="p-4 space-y-5 pb-6">
+                        <ReferralInviteBanner />
                 <section>
                   <p className="text-xs text-zinc-500 mb-2">{t("position.poolSelect")}</p>
                   <div className="p-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10">

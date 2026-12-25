@@ -1,19 +1,22 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useConnection, usePublicClient, useReadContract } from "wagmi";
+import type { Abi } from "viem";
+import { useConnection, usePublicClient, useReadContract, useReadContracts } from "wagmi";
 import { abis, getDeployment } from "@/lib/contracts";
 import { defaultChain } from "@/lib/wagmi/config";
 import {
   fetchReferralLeaderboard,
   type ReferralLeaderboardRow,
-} from "@/lib/referral/indexEvents";
+} from "@/lib/referral/leaderboard";
+import { manualReferralCounts, manualReferrals, manualReferrerOf } from "@/lib/referral/manual";
 
 export function useReferralStats() {
   const { address } = useConnection();
   const chainId = defaultChain.id;
   const deployment = getDeployment(chainId);
 
+  const manual = manualReferrals(chainId);
   const registry = deployment?.referralRegistry;
   const readsEnabled = !!address && !!registry;
 
@@ -32,7 +35,7 @@ export function useReferralStats() {
     abi: abis.referral,
     functionName: "isRegisteredReferrer",
     args: address ? [address] : undefined,
-    query: { enabled: readsEnabled },
+    query: { enabled: readsEnabled, refetchInterval: 15_000 },
   });
 
   const { data: boundReferrer } = useReadContract({
@@ -41,27 +44,45 @@ export function useReferralStats() {
     abi: abis.referral,
     functionName: "getReferrer",
     args: address ? [address] : undefined,
-    query: { enabled: readsEnabled },
+    query: { enabled: readsEnabled, refetchInterval: 15_000 },
   });
 
   const zeroAddr = "0x0000000000000000000000000000000000000000";
 
   const registered = isRegistered === true;
 
-  const hasRefereeBoost =
-    boundReferrer !== undefined &&
-    (boundReferrer as string).toLowerCase() !== zeroAddr;
-
   const boundReferrerAddress =
     boundReferrer !== undefined &&
     (boundReferrer as string).toLowerCase() !== zeroAddr
       ? (boundReferrer as `0x${string}`)
-      : null;
+      : (manualReferrerOf(manual, address) ?? null);
+
+  // Manual entries where I am the referrer: skip referees who meanwhile bound themselves on-chain.
+  const myManual = manual.filter((r) => r.referrer.toLowerCase() === address?.toLowerCase());
+  const { data: manualBindings } = useReadContracts({
+    contracts: myManual.map((r) => ({
+      chainId,
+      address: registry,
+      abi: abis.referral as Abi,
+      functionName: "getReferrer",
+      args: [r.referee],
+    })),
+    query: { enabled: readsEnabled && myManual.length > 0, refetchInterval: 15_000 },
+  });
+  const manualCount = manualBindings
+    ? (manualReferralCounts(myManual, (referee) => {
+        const result = manualBindings[myManual.findIndex((r) => r.referee === referee)]?.result;
+        return result !== undefined && (result as string).toLowerCase() !== zeroAddr;
+      }).get(address?.toLowerCase() ?? "") ?? 0)
+    : 0;
 
   return {
-    referralCount: referralCount !== undefined ? Number(referralCount) : 0,
+    referralCount: (referralCount !== undefined ? Number(referralCount) : 0) + manualCount,
     registered,
-    hasRefereeBoost,
+    /** False while loading or when the read failed: do not present the count as 0. */
+    isCountKnown: referralCount !== undefined && (myManual.length === 0 || manualBindings !== undefined),
+    hasRefereeBoost: boundReferrerAddress !== null,
+    isBindingKnown: boundReferrer !== undefined,
     boundReferrer: boundReferrerAddress,
     hasDeployment: !!deployment,
     hasReferralRegistry: !!registry,
@@ -77,16 +98,16 @@ export function useReferralLeaderboard(limit = 5) {
     queryKey: ["referral-leaderboard", chainId, deployment?.referralRegistry, limit],
     queryFn: async () => {
       if (!publicClient || !deployment?.referralRegistry) return [];
-      try {
-        return await fetchReferralLeaderboard(
-          publicClient,
-          deployment.referralRegistry,
-          chainId,
-          limit
-        );
-      } catch {
-        return [];
-      }
+      const holders = [deployment, ...(deployment.pools ?? []).map((p) => p.cashdrop)].flatMap(
+        (d) => d?.vaultShareHolders ?? []
+      );
+      return fetchReferralLeaderboard(
+        publicClient,
+        deployment.referralRegistry,
+        [...new Set(holders.map((h) => h.address))],
+        manualReferrals(chainId),
+        limit
+      );
     },
     enabled: !!publicClient && !!deployment?.referralRegistry,
     refetchInterval: 30_000,

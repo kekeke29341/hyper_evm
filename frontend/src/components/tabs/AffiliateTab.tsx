@@ -1,61 +1,39 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { Copy, Check, Share2, Loader2 } from "lucide-react";
 import { useConnection, usePublicClient } from "wagmi";
 import { useApp } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
-import { tabPath } from "@/lib/routes";
 import { defaultChain } from "@/lib/wagmi/config";
-import { useBindReferrer, useRegisterReferrer } from "@/lib/hooks/useDeFi";
+import { referralErrorKey, usePendingReferrer, useReferralActions } from "@/lib/hooks/useReferralActions";
 import { getDeployment } from "@/lib/contracts";
 import { useReferralStats, useReferralLeaderboard } from "@/lib/hooks/useReferralAnalytics";
-import { useReferralEarnings } from "@/lib/hooks/useReferralEarnings";
 import { useReferralPayoutHistory } from "@/lib/hooks/useReferralPayoutHistory";
-import { useAppChain } from "@/lib/hooks/useAppChain";
 import { MainCard } from "@/components/ui/shared";
 import { ReferralPayoutHistory } from "@/components/affiliate/ReferralPayoutHistory";
-import {
-  buildReferralUrl,
-  captureReferralFromLocation,
-  clearPendingReferrerAddress,
-  loadPendingReferrerAddress,
-} from "@/lib/referral/codeStorage";
+import { buildReferralUrl } from "@/lib/referral/codeStorage";
 import { resolveReferrer } from "@/lib/referral/resolveReferrer";
 
 export function AffiliateTab() {
   const { showToast, isConnected, openWalletModal } = useApp();
   const { address } = useConnection();
-  const { isOnAppChain, targetChainId, walletChainId } = useAppChain();
   const chainId = defaultChain.id;
   const referralDeployment = getDeployment(chainId);
   const { t, locale } = useI18n();
   const [copied, setCopied] = useState(false);
   const [inviteAddress, setInviteAddress] = useState("");
-  const [pendingReferrerFromLink, setPendingReferrerFromLink] = useState<string | null>(null);
+  const pendingReferrer = usePendingReferrer();
   const publicClient = usePublicClient({ chainId });
-  const { bindReferrer, isPending: bindPending } = useBindReferrer();
-  const { registerReferrer, isPending: registerPending } = useRegisterReferrer();
-  const { referralCount, registered, hasRefereeBoost, hasDeployment, hasReferralRegistry } =
+  const { bindReferrer, registerReferrer, isPending: actionPending } = useReferralActions();
+  const { referralCount, isCountKnown, registered, hasRefereeBoost, hasDeployment, hasReferralRegistry } =
     useReferralStats();
-  const { data: refLeaderboard, isLoading: refLbLoading } = useReferralLeaderboard(5);
-  const {
-    commissionUsdc,
-    claimableViaCashdrop,
-    alreadyClaimedThisRound,
-    isLoading: earningsLoading,
-  } = useReferralEarnings();
+  const { data: refLeaderboard, isLoading: refLbLoading, isError: refLbError } = useReferralLeaderboard(5);
   const payoutHistory = useReferralPayoutHistory();
 
   useEffect(() => {
-    captureReferralFromLocation();
-    const referrer = loadPendingReferrerAddress();
-    if (referrer) {
-      setInviteAddress(referrer);
-      setPendingReferrerFromLink(referrer);
-    }
-  }, []);
+    if (pendingReferrer) setInviteAddress(pendingReferrer);
+  }, [pendingReferrer]);
 
   const refUrl =
     isConnected && registered && address && typeof window !== "undefined"
@@ -84,86 +62,50 @@ export function AffiliateTab() {
       openWalletModal();
       return;
     }
-    if (!isOnAppChain || walletChainId !== targetChainId) {
-      showToast(t("affiliate.switchNetworkToApply"));
-      return;
-    }
-    if (!referralDeployment?.referralRegistry || !publicClient) {
-      if (!referralDeployment?.referralRegistry) showToast(t("affiliate.referralUnavailable"));
-      return;
-    }
-    if (!inviteAddress.trim() && !pendingReferrerFromLink) return;
-
+    if (!referralDeployment?.referralRegistry || !publicClient) return;
     try {
-      const resolution = await resolveReferrer(
-        publicClient,
-        referralDeployment.referralRegistry,
-        inviteAddress
-      );
+      const resolution = await resolveReferrer(publicClient, referralDeployment.referralRegistry, inviteAddress);
       if (resolution.kind === "invalid") {
-        showToast(t("affiliate.inviteFailed"));
+        showToast(t("affiliate.errorNotRegistered"));
         return;
       }
       await bindReferrer(resolution.referrer);
-      clearPendingReferrerAddress();
-      setPendingReferrerFromLink(null);
       showToast(t("affiliate.applySuccess"));
-    } catch {
-      showToast(t("affiliate.inviteFailed"));
+    } catch (error) {
+      const key = referralErrorKey(error);
+      if (key) showToast(t(key));
     }
   };
 
   const handleRegisterReferrer = async () => {
-    if (!isConnected) {
-      openWalletModal();
-      return;
-    }
-    if (!isOnAppChain || walletChainId !== targetChainId) {
-      showToast(t("affiliate.switchNetworkToApply"));
-      return;
-    }
-    if (!referralDeployment?.referralRegistry) {
-      showToast(t("affiliate.referralUnavailable"));
-      return;
-    }
     try {
       await registerReferrer();
       showToast(t("affiliate.registerSuccess"));
-    } catch {
-      showToast(t("affiliate.registerFailed"));
+    } catch (error) {
+      const key = referralErrorKey(error);
+      if (key) showToast(t(key));
     }
   };
 
-  const referredLabel = hasDeployment
-    ? `${referralCount} ${locale === "ja" ? "人" : referralCount === 1 ? "User" : "Users"}`
+  const referredLabel = hasDeployment && isConnected
+    ? !isCountKnown
+      ? "…"
+      : `${referralCount} ${locale === "ja" ? "人" : referralCount === 1 ? "User" : "Users"}`
     : "—";
 
   const commissionRate = registered || hasDeployment ? "15%" : "—";
 
-  const commissionLabel = !isConnected
-    ? t("affiliate.noCommissionYet")
-    : registered && referralCount === 0
-      ? "0.00"
-      : referralCount === 0
-        ? t("affiliate.noCommissionYet")
-        : earningsLoading
-          ? "…"
-          : alreadyClaimedThisRound
-            ? t("affiliate.roundClaimed")
-            : commissionUsdc ?? t("affiliate.noCommissionYet");
+  const commissionLabel =
+    isConnected && (registered || payoutHistory.hasReferrerHistory)
+      ? payoutHistory.totalCommissionUsdc.toFixed(2)
+      : t("affiliate.noCommissionYet");
 
   const leaderboardRows = refLeaderboard ?? [];
 
   const showLinkSection = isConnected && registered && !!address;
-  const showRegisterSection =
-    isConnected &&
-    !registered &&
-    hasDeployment &&
-    hasReferralRegistry &&
-    isOnAppChain &&
-    walletChainId === targetChainId;
+  const showRegisterSection = isConnected && !registered && hasDeployment && hasReferralRegistry;
   const showConnectToCreate = !isConnected && hasReferralRegistry;
-  const canApplyInvite = !!inviteAddress.trim() || !!pendingReferrerFromLink;
+  const canApplyInvite = !!inviteAddress.trim();
 
   const copyField = (
     value: string,
@@ -216,12 +158,6 @@ export function AffiliateTab() {
         </div>
       )}
 
-      {pendingReferrerFromLink && !hasRefereeBoost && (
-        <p className="text-xs text-cyan-400/90 mb-4 px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/20 leading-relaxed">
-          {t("affiliate.pendingReferrerLink")}
-        </p>
-      )}
-
       {showConnectToCreate && (
         <div className="mb-6 p-4 rounded-xl bg-zinc-800/50 border border-zinc-700">
           <label className="text-sm text-zinc-300 block mb-1">{t("affiliate.createReferrer")}</label>
@@ -243,10 +179,10 @@ export function AffiliateTab() {
           <button
             type="button"
             onClick={handleRegisterReferrer}
-            disabled={registerPending}
+            disabled={actionPending}
             className="w-full px-4 py-2.5 rounded-xl gradient-btn text-sm font-semibold disabled:opacity-50 min-h-[44px]"
           >
-            {registerPending ? "…" : t("affiliate.activateReferrer")}
+            {actionPending ? "…" : t("affiliate.activateReferrer")}
           </button>
         </div>
       )}
@@ -293,40 +229,33 @@ export function AffiliateTab() {
         ))}
       </div>
 
-      {claimableViaCashdrop && (
-        <p className="text-[10px] text-emerald-400/90 mb-2">
-          <Link href={tabPath("cashdrop")} className="underline hover:text-emerald-300">
-            {t("affiliate.claimViaCashdrop")}
-          </Link>
-          {commissionUsdc ? ` (${commissionUsdc} USDC)` : null}
-        </p>
-      )}
-
       <p className="text-[10px] text-zinc-600 mb-2 leading-relaxed">{t("affiliate.commissionNote")}</p>
       <p className="text-[10px] text-amber-500/80 mb-6 leading-relaxed">{t("affiliate.normalizeNote")}</p>
 
       <ReferralPayoutHistory {...payoutHistory} />
 
-      <div className="mb-6 pt-4 border-t border-zinc-800">
-        <label className="text-sm text-zinc-300 block mb-1">{t("affiliate.haveReferrer")}</label>
-        <p className="text-xs text-zinc-500 mb-2">{t("affiliate.referrerHint")}</p>
-        <div className="flex flex-col sm:flex-row gap-2">
-          <input
-            value={inviteAddress}
-            onChange={(e) => setInviteAddress(e.target.value)}
-            placeholder="0x…"
-            className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-white text-sm font-mono outline-none focus:border-cyan-500/50"
-          />
-          <button
-            type="button"
-            onClick={applyReferrer}
-            disabled={bindPending || (isConnected && (!isOnAppChain || walletChainId !== targetChainId)) || !canApplyInvite}
-            className="px-4 py-2.5 rounded-xl gradient-btn text-sm font-semibold disabled:opacity-50 shrink-0 min-h-[44px] sm:min-h-0"
-          >
-            {bindPending ? "…" : t("common.apply")}
-          </button>
+      {!hasRefereeBoost && (
+        <div className="mb-6 pt-4 border-t border-zinc-800">
+          <label className="text-sm text-zinc-300 block mb-1">{t("affiliate.haveReferrer")}</label>
+          <p className="text-xs text-zinc-500 mb-2">{t("affiliate.referrerHint")}</p>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              value={inviteAddress}
+              onChange={(e) => setInviteAddress(e.target.value)}
+              placeholder="0x…"
+              className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-white text-sm font-mono outline-none focus:border-cyan-500/50"
+            />
+            <button
+              type="button"
+              onClick={applyReferrer}
+              disabled={actionPending || !canApplyInvite}
+              className="px-4 py-2.5 rounded-xl gradient-btn text-sm font-semibold disabled:opacity-50 shrink-0 min-h-[44px] sm:min-h-0"
+            >
+              {actionPending ? "…" : t("common.apply")}
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <h3 className="text-sm font-medium text-zinc-300 mb-1">{t("affiliate.leaderboard")}</h3>
       <p className="text-[10px] text-zinc-600 mb-3">{t("affiliate.leaderboardSub")}</p>
@@ -350,7 +279,11 @@ export function AffiliateTab() {
             ) : !leaderboardRows.length ? (
               <tr>
                 <td colSpan={3} className="py-6 text-center text-zinc-500 text-xs">
-                  {hasDeployment ? t("affiliate.leaderboardEmpty") : t("affiliate.leaderboardUnavailable")}
+                  {refLbError
+                    ? t("affiliate.leaderboardError")
+                    : hasDeployment
+                      ? t("affiliate.leaderboardEmpty")
+                      : t("affiliate.leaderboardUnavailable")}
                 </td>
               </tr>
             ) : (

@@ -67,7 +67,7 @@ test.describe("Affiliate tab (guest)", () => {
   test("?referrer= link shows pending invite banner", async ({ page }) => {
     await page.goto(`/affiliate?referrer=${REGISTERED_REFERRER}`);
 
-    await expect(page.getByText(/Referral link detected/i)).toBeVisible();
+    await expect(page.getByRole("region", { name: /Invited by/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Apply$/i })).toBeEnabled();
   });
 });
@@ -133,7 +133,7 @@ test.describe("Affiliate tab (registered referrer)", () => {
     await injectMockWallet(context, "0x2222222222222222222222222222222222222222");
     await page.goto(`/affiliate?referrer=${INVITE_REFERRER}`);
 
-    await expect(page.getByText(/Referral link detected/i)).toBeVisible();
+    await expect(page.getByRole("region", { name: /Invited by/i })).toBeVisible();
     await connectTestnetWallet(page);
     await expect(page.getByRole("button", { name: /^Apply$/i })).toBeEnabled();
   });

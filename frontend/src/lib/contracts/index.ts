@@ -26,6 +26,8 @@ export type PoolCashdropState = {
     txHash: string;
     executedAt: string;
     entries: { address: Address; amount: string }[];
+    /** Commission included in `entries`, per referee. Absent when nobody was referred. */
+    referrals?: { referee: Address; referrer: Address; amount: string }[];
   }[];
   cashdropWeightCheckpoint?: {
     blockNumber: string;
@@ -102,6 +104,8 @@ export type Deployment = {
     txHash: string;
     executedAt: string;
     entries: { address: Address; amount: string }[];
+    /** Commission included in `entries`, per referee. Absent when nobody was referred. */
+    referrals?: { referee: Address; referrer: Address; amount: string }[];
   }[];
   cashdropWeightCheckpoint?: {
     blockNumber: string;

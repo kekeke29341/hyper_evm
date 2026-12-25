@@ -10,6 +10,7 @@ import {
   usePoolTokenBalance,
   type PoolDepositSide,
 } from "@/lib/hooks/usePoolVault";
+import { ReferralInviteBanner } from "@/components/affiliate/ReferralInviteBanner";
 import { WrapHypePanel } from "@/components/deposit/WrapHypePanel";
 import { displayBaseSymbol } from "@/lib/pools/format";
 import { formatBalanceLabel, parseAmount } from "@/lib/tokens/nativeHype";
@@ -83,6 +84,8 @@ export function PoolDepositModal({
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            <ReferralInviteBanner className="mb-4" />
 
             <div className="flex gap-1 mb-4">
               {(["quote", "base"] as const).map((s) => (

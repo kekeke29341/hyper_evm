@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { NetworkSelector } from "@/components/layout/NetworkSelector";
 import { Toast } from "@/components/ui/shared";
 import { WalletModal } from "@/components/layout/WalletModal";
+import { ReferralInviteBanner } from "@/components/affiliate/ReferralInviteBanner";
 import { cn } from "@/lib/utils";
 
 export function PoolShell({
@@ -66,7 +67,10 @@ export function PoolShell({
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-6 max-w-3xl mx-auto w-full">{children}</main>
+      <main className="flex-1 px-4 py-6 max-w-3xl mx-auto w-full">
+        <ReferralInviteBanner className="max-w-2xl mx-auto mb-4" />
+        {children}
+      </main>
 
       <footer className="py-6 px-4 text-center border-t border-zinc-800/50 text-[11px] text-zinc-600 safe-bottom">
         HYPE-quoted managed LP · separate from the main HYPE/USDC vault
