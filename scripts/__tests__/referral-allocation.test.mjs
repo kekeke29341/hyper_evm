@@ -59,6 +59,7 @@ test("recorded commissions match what the referrer is actually paid", () => {
   const paid = buildCashdropEntries({ ...noOwnShares, referrers }).find((e) => e.address === ALICE).amount;
   const recorded = rows.reduce((s, r) => s + r.amount, 0n);
   assert.ok(paid - recorded >= 0n && paid - recorded <= 2n, `${paid} vs ${recorded}`);
+  assert.ok(rows.every((r) => r.amount - 3n * r.bonus >= 0n && r.amount - 3n * r.bonus <= 2n)); // 15% vs 5%
   assert.deepEqual(referralCommissions(args), []);
   assert.deepEqual(referralCommissions({ ...args, pending: 0n, referrers }), []);
 });

@@ -5944,6 +5944,79 @@
           "amount": "1940"
         }
       ]
+    },
+    {
+      "txHash": "0x929ce946059664673274fd954b253b3ec0957360161f7863d048300121628b75",
+      "executedAt": "2026-12-25T02:27:00.000Z",
+      "coversDistributions": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "entries": [
+        {
+          "address": "0x292161059CF9282d82AB268FE68FF4859e31b28a",
+          "amount": "676487"
+        }
+      ],
+      "referrals": [
+        {
+          "referee": "0x1575969aE6Bc7D4aB37723857FFD61Ca1751B2CB",
+          "referrer": "0x292161059CF9282d82AB268FE68FF4859e31b28a",
+          "amount": "665242"
+        },
+        {
+          "referee": "0x2EFD763534715Af4478103Ca775BFb2a15F156a0",
+          "referrer": "0x292161059CF9282d82AB268FE68FF4859e31b28a",
+          "amount": "11245"
+        }
+      ]
+    },
+    {
+      "txHash": "0x574278a0ad5d73155f1da4ef241b69b09d14df11c54de70eec2e4e61b025f64b",
+      "executedAt": "2026-12-25T02:28:00.000Z",
+      "coversDistributions": [
+        "2026-12-25"
+      ],
+      "entries": [
+        {
+          "address": "0x1575969aE6Bc7D4aB37723857FFD61Ca1751B2CB",
+          "amount": "221747"
+        }
+      ],
+      "referrals": [
+        {
+          "referee": "0x1575969aE6Bc7D4aB37723857FFD61Ca1751B2CB",
+          "referrer": "0x292161059CF9282d82AB268FE68FF4859e31b28a",
+          "amount": "0",
+          "bonus": "221747"
+        }
+      ]
+    },
+    {
+      "txHash": "0xa7e7432bc6543d0d1ee4d13420582e5974031f8d33803fad271f0e323002923e",
+      "executedAt": "2026-12-25T02:30:00.000Z",
+      "coversDistributions": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "entries": [
+        {
+          "address": "0x2EFD763534715Af4478103Ca775BFb2a15F156a0",
+          "amount": "3748"
+        }
+      ],
+      "referrals": [
+        {
+          "referee": "0x2EFD763534715Af4478103Ca775BFb2a15F156a0",
+          "referrer": "0x292161059CF9282d82AB268FE68FF4859e31b28a",
+          "amount": "0",
+          "bonus": "3748"
+        }
+      ]
     }
   ]
 }

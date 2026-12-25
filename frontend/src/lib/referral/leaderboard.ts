@@ -1,5 +1,5 @@
 import { parseAbi, zeroAddress, type Address, type PublicClient } from "viem";
-import { manualReferralCounts, type ManualReferral } from "@/lib/referral/manual";
+import { manualReferralCounts, manualReferrerOf, type ManualReferral } from "@/lib/referral/manual";
 import { shortenAddress } from "@/lib/utils";
 
 /** Deployed at the same address on HyperEVM mainnet and testnet. */
@@ -11,6 +11,31 @@ const registryAbi = parseAbi([
 ]);
 
 export type ReferralLeaderboardRow = { rank: number; address: string; referrals: number };
+
+/** Wallets referred by `referrer`, on-chain or registered manually, among the given holders. */
+export async function fetchReferees(
+  publicClient: PublicClient,
+  registry: Address,
+  holders: Address[],
+  manual: ManualReferral[],
+  referrer: Address
+): Promise<Address[]> {
+  const referees = [...new Set([...holders, ...manual.map((r) => r.referee)].map((a) => a.toLowerCase() as Address))];
+  const referrers = await publicClient.multicall({
+    allowFailure: false,
+    multicallAddress: MULTICALL3,
+    contracts: referees.map((h) => ({
+      address: registry,
+      abi: registryAbi,
+      functionName: "getReferrer" as const,
+      args: [h] as const,
+    })),
+  });
+  return referees.filter((a, i) => {
+    const effective = referrers[i] !== zeroAddress ? referrers[i] : manualReferrerOf(manual, a);
+    return effective?.toLowerCase() === referrer.toLowerCase();
+  });
+}
 
 /**
  * Ranks referrers from contract state. RefereeBound logs are not usable here: public HyperEVM RPCs

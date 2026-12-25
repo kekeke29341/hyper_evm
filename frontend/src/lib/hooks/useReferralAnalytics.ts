@@ -1,11 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import type { Abi } from "viem";
+import type { Abi, Address } from "viem";
 import { useConnection, usePublicClient, useReadContract, useReadContracts } from "wagmi";
-import { abis, getDeployment } from "@/lib/contracts";
+import { abis, getDeployment, type Deployment } from "@/lib/contracts";
 import { defaultChain } from "@/lib/wagmi/config";
 import {
+  fetchReferees,
   fetchReferralLeaderboard,
   type ReferralLeaderboardRow,
 } from "@/lib/referral/leaderboard";
@@ -89,6 +90,29 @@ export function useReferralStats() {
   };
 }
 
+function allHolders(deployment: Deployment): Address[] {
+  const holders = [deployment, ...(deployment.pools ?? []).map((p) => p.cashdrop)].flatMap(
+    (d) => d?.vaultShareHolders ?? []
+  );
+  return [...new Set(holders.map((h) => h.address))];
+}
+
+/** Wallets the connected wallet referred. Undefined while loading or when the read failed. */
+export function useMyReferees() {
+  const { address } = useConnection();
+  const chainId = defaultChain.id;
+  const deployment = getDeployment(chainId);
+  const publicClient = usePublicClient({ chainId });
+  return useQuery({
+    queryKey: ["my-referees", chainId, address],
+    queryFn: () =>
+      fetchReferees(publicClient!, deployment!.referralRegistry!, allHolders(deployment!), manualReferrals(chainId), address!),
+    enabled: !!publicClient && !!deployment?.referralRegistry && !!address,
+    refetchInterval: 30_000,
+    staleTime: 15_000,
+  }).data;
+}
+
 export function useReferralLeaderboard(limit = 5) {
   const chainId = defaultChain.id;
   const deployment = getDeployment(chainId);
@@ -98,13 +122,10 @@ export function useReferralLeaderboard(limit = 5) {
     queryKey: ["referral-leaderboard", chainId, deployment?.referralRegistry, limit],
     queryFn: async () => {
       if (!publicClient || !deployment?.referralRegistry) return [];
-      const holders = [deployment, ...(deployment.pools ?? []).map((p) => p.cashdrop)].flatMap(
-        (d) => d?.vaultShareHolders ?? []
-      );
       return fetchReferralLeaderboard(
         publicClient,
         deployment.referralRegistry,
-        [...new Set(holders.map((h) => h.address))],
+        allHolders(deployment),
         manualReferrals(chainId),
         limit
       );

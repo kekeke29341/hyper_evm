@@ -3,27 +3,38 @@
 import { useMemo } from "react";
 import { useConnection } from "wagmi";
 import { getDeployment } from "@/lib/contracts";
-import { useReferralStats } from "@/lib/hooks/useReferralAnalytics";
-import { referralPayoutRows } from "@/lib/referral/payouts";
+import { useMyReferees, useReferralStats } from "@/lib/hooks/useReferralAnalytics";
+import { recordedReferees, referralPayoutRows, referralTotals } from "@/lib/referral/payouts";
 import { defaultChain } from "@/lib/wagmi/config";
 
 export function useReferralPayoutHistory() {
   const { address } = useConnection();
   const { referralCount, boundReferrer } = useReferralStats();
+  const currentReferees = useMyReferees();
 
   return useMemo(() => {
     const deployment = getDeployment(defaultChain.id);
-    const referrerHistory = referralPayoutRows(deployment, address, "referrer");
-    const referrerContributionHistory = referralPayoutRows(deployment, address, "referee");
+    const commissionHistory = referralPayoutRows(deployment, address, "commission");
+    const boostHistory = referralPayoutRows(deployment, address, "boost");
+    // Paid referees come from the records, so they stay listed even when the chain read fails.
+    const referees = [
+      ...new Set(
+        [...recordedReferees(deployment, address), ...(currentReferees ?? [])].map((a) => a.toLowerCase())
+      ),
+    ].map((referee) => ({
+      referee: referee as `0x${string}`,
+      totals: referralTotals(referralPayoutRows(deployment, address, "commission", referee)),
+    }));
     return {
       boundReferrer,
-      referrerHistory,
-      referrerContributionHistory,
-      totalCommissionUsdc: referrerHistory
-        .filter((r) => r.symbol === "USDC")
-        .reduce((sum, r) => sum + r.amount, 0),
-      hasReferrerHistory: referralCount > 0 || referrerHistory.length > 0,
-      hasContributionHistory: !!boundReferrer,
+      commissionHistory,
+      boostHistory,
+      contributionHistory: referralPayoutRows(deployment, address, "contribution"),
+      referees,
+      commissionTotals: referralTotals(commissionHistory),
+      boostTotals: referralTotals(boostHistory),
+      isReferrer: referralCount > 0 || referees.length > 0,
+      isReferee: !!boundReferrer || boostHistory.length > 0,
     };
-  }, [address, boundReferrer, referralCount]);
+  }, [address, boundReferrer, currentReferees, referralCount]);
 }

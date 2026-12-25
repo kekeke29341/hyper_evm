@@ -114,11 +114,17 @@ export function referralCommissions({ holders, pending, totalShares, referrers =
     const referrer = referrers.get(holder.address.toLowerCase());
     if (!referrer || referrer.toLowerCase() === holder.address.toLowerCase()) continue;
     const commission = (base * REFERRER_BONUS_BPS) / 10_000n;
-    rawSum += (base * REFEREE_BOOST_BPS) / 10_000n + commission;
-    rows.push({ referee: getAddress(holder.address), referrer: getAddress(referrer), commission });
+    const bonus = (base * REFEREE_BOOST_BPS) / 10_000n;
+    rawSum += bonus + commission;
+    rows.push({ referee: getAddress(holder.address), referrer: getAddress(referrer), commission, bonus });
   }
   return rows
-    .map(({ referee, referrer, commission }) => ({ referee, referrer, amount: (commission * pending) / rawSum }))
+    .map(({ referee, referrer, commission, bonus }) => ({
+      referee,
+      referrer,
+      amount: (commission * pending) / rawSum,
+      bonus: (bonus * pending) / rawSum,
+    }))
     .filter((r) => r.amount > 0n);
 }
 

@@ -579,7 +579,7 @@ async function runDistributePhase(pendingState) {
     pending,
     totalShares: allocationTotal,
     referrers,
-  }).map((r) => ({ ...r, amount: r.amount.toString() }));
+  }).map((r) => ({ ...r, amount: r.amount.toString(), bonus: r.bonus.toString() }));
 
   const entries = mergeCashdropEntries(currentEntries, carryoverEntries);
 

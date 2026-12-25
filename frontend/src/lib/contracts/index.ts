@@ -27,7 +27,7 @@ export type PoolCashdropState = {
     executedAt: string;
     entries: { address: Address; amount: string }[];
     /** Commission included in `entries`, per referee. Absent when nobody was referred. */
-    referrals?: { referee: Address; referrer: Address; amount: string }[];
+    referrals?: ReferralRecord[];
   }[];
   cashdropWeightCheckpoint?: {
     blockNumber: string;
@@ -38,6 +38,9 @@ export type PoolCashdropState = {
   vaultDeployBlock?: string | number;
   merkleRoot?: string;
 };
+
+/** `amount` = commission paid to the referrer, `bonus` = the referee's own +5%. */
+export type ReferralRecord = { referee: Address; referrer: Address; amount: string; bonus?: string };
 
 /**
  * A HYPE-quoted managed-LP pool (UPUMP/UBTC/UETH) deployed alongside the legacy HYPE/USDC vault.
@@ -98,6 +101,7 @@ export type Deployment = {
     executedAt: string;
     coversDistributions?: string[];
     entries: { address: Address; amount: string }[];
+    referrals?: ReferralRecord[];
   }[];
   cashdropDistributionHistory?: {
     distributionId: string;
@@ -105,7 +109,7 @@ export type Deployment = {
     executedAt: string;
     entries: { address: Address; amount: string }[];
     /** Commission included in `entries`, per referee. Absent when nobody was referred. */
-    referrals?: { referee: Address; referrer: Address; amount: string }[];
+    referrals?: ReferralRecord[];
   }[];
   cashdropWeightCheckpoint?: {
     blockNumber: string;

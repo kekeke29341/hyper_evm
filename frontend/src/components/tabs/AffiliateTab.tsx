@@ -13,6 +13,7 @@ import { useReferralPayoutHistory } from "@/lib/hooks/useReferralPayoutHistory";
 import { MainCard } from "@/components/ui/shared";
 import { ReferralPayoutHistory } from "@/components/affiliate/ReferralPayoutHistory";
 import { buildReferralUrl } from "@/lib/referral/codeStorage";
+import { formatReferralTotals } from "@/lib/referral/payouts";
 import { resolveReferrer } from "@/lib/referral/resolveReferrer";
 
 export function AffiliateTab() {
@@ -96,8 +97,8 @@ export function AffiliateTab() {
   const commissionRate = registered || hasDeployment ? "15%" : "—";
 
   const commissionLabel =
-    isConnected && (registered || payoutHistory.hasReferrerHistory)
-      ? payoutHistory.totalCommissionUsdc.toFixed(2)
+    isConnected && (registered || payoutHistory.isReferrer)
+      ? formatReferralTotals(payoutHistory.commissionTotals)
       : t("affiliate.noCommissionYet");
 
   const leaderboardRows = refLeaderboard ?? [];

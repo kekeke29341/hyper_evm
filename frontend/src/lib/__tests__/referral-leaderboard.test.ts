@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { zeroAddress, type Address, type PublicClient } from "viem";
-import { fetchReferralLeaderboard } from "@/lib/referral/leaderboard";
+import { fetchReferees, fetchReferralLeaderboard } from "@/lib/referral/leaderboard";
 
 const A = "0x1111111111111111111111111111111111111111" as Address;
 const B = "0x2222222222222222222222222222222222222222" as Address;
@@ -35,4 +35,16 @@ it("adds manual referrals, without double counting referees bound on-chain", asy
   ];
   const rows = await fetchReferralLeaderboard(client, A, [A, B], manual);
   expect(rows.map((r) => r.referrals)).toEqual([2]);
+});
+
+it("lists my referees: on-chain binding wins over a manual entry", async () => {
+  const client = {
+    multicall: async ({ contracts }: { contracts: { args: [Address] }[] }) =>
+      contracts.map((c) => (c.args[0] === B ? OUTSIDE : zeroAddress)),
+  } as unknown as PublicClient;
+  const manual = [
+    { referee: B, referrer: A }, // B bound to OUTSIDE on-chain instead
+    { referee: OUTSIDE, referrer: A },
+  ];
+  expect(await fetchReferees(client, A, [A, B], manual, A)).toEqual([OUTSIDE.toLowerCase()]);
 });
