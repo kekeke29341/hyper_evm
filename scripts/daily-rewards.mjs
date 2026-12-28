@@ -593,7 +593,27 @@ async function runDistributePhase(pendingState) {
     throw new Error(`Combined Merkle entries sum ${combinedAllocated} != distribution ${totalDistribution}`);
   }
 
+  let skipPull = false;
   if (pending > 0n) {
+    // Guard: a concurrent/previous run may already have pulled these rewards (e.g. Task Scheduler
+    // catch-up firing harvest+distribute together after the PC was off). Never pull twice.
+    const vaultPending = await readContract({
+      address: vault,
+      abi: vaultAbi,
+      functionName: "pendingUserRewards",
+    }, "vault.pendingUserRewards(pre-pull)");
+    if (vaultPending < pending) {
+      if (process.env.RESUME_ALREADY_PULLED !== "1") {
+        throw new Error(
+          `vault.pendingUserRewards ${vaultPending} < pending ${pending}: rewards were probably already pulled to the airdrop. Verify, then rerun with RESUME_ALREADY_PULLED=1`
+        );
+      }
+      console.warn(`RESUME_ALREADY_PULLED=1 — skipping pullPendingRewards (vault pending ${vaultPending})`);
+      skipPull = true;
+    }
+  }
+
+  if (pending > 0n && !skipPull) {
     const pullHash = await walletClient.writeContract({
       address: vault,
       abi: vaultAbi,

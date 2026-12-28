@@ -29,6 +29,21 @@ fi
 
 mkdir -p "$LOG_DIR"
 
+# Harvest and distribute of the same vault must never overlap: on boot, Windows Task Scheduler
+# fires every missed job at once, and a harvest that reads pendingUserRewards while a distribute
+# is pulling it leaves rewards pulled to the airdrop but undistributed (2026-12-28).
+# Blocking per-vault lock shared by both phases (they wait for each other instead of racing).
+acquire_cashdrop_lock() {
+  local dir="${HYPERPOOL_LOCK_DIR:-/opt/hyperpool/locks}"
+  mkdir -p "$dir" 2>/dev/null || true
+  local f="$dir/hyperpool-cashdrop-${POOL_KEY:-legacy}.lock"
+  exec 9>"$f"
+  if ! flock -w "${CASHDROP_LOCK_WAIT_SEC:-3600}" 9; then
+    echo "ERROR: timed out waiting for Cashdrop lock $f" >&2
+    exit 1
+  fi
+}
+
 ensure_git_identity() {
   if ! git config user.email >/dev/null 2>&1; then
     git config user.email "${HYPERPOOL_GIT_EMAIL:-hyperpool-cron@hyperpool.local}"

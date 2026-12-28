@@ -11,6 +11,7 @@ export DEPLOYMENT_CHAIN="${DEPLOYMENT_CHAIN:-999}"
 CHAIN="$DEPLOYMENT_CHAIN"
 HC_URL="${HEALTHCHECK_DAILY_URL:-}"
 
+acquire_cashdrop_lock
 export DAILY_REWARDS_PHASE=distribute
 run_with_healthcheck "$HC_URL" node "$ROOT/scripts/daily-rewards.mjs"
 
