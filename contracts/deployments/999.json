@@ -65,63 +65,63 @@
   "airdropEntries": [
     {
       "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
-      "amount": "8122",
+      "amount": "22185",
       "minShares": "1"
     },
     {
       "address": "0x1575969aE6Bc7D4aB37723857FFD61Ca1751B2CB",
-      "amount": "1885920",
+      "amount": "5150823",
       "minShares": "1"
     },
     {
       "address": "0x292161059CF9282d82AB268FE68FF4859e31b28a",
-      "amount": "510639",
+      "amount": "1394657",
       "minShares": "1"
     },
     {
       "address": "0x2EFD763534715Af4478103Ca775BFb2a15F156a0",
-      "amount": "5349",
+      "amount": "14609",
       "minShares": "1"
     },
     {
       "address": "0x5E450488017Dda204999213F672853039E01eBD5",
-      "amount": "1042002",
+      "amount": "2845918",
       "minShares": "1"
     },
     {
       "address": "0xC2c096D50326555485f34374C2a1177F013BC206",
-      "amount": "422756",
+      "amount": "1154632",
       "minShares": "1"
     },
     {
       "address": "0xdaB3eBeb7CEAb58e39E2923582BF8b97Fe2e77BA",
-      "amount": "251",
+      "amount": "690",
       "minShares": "1"
     },
     {
       "address": "0xEFD8010bc6903699220962Fd30b859c30Be63968",
-      "amount": "4078376",
+      "amount": "11138862",
       "minShares": "1"
     },
     {
       "address": "0xF35208BfAdc5f7d38334FD71f42FdDC7eeB85b55",
-      "amount": "9836",
+      "amount": "26866",
       "minShares": "1"
     },
     {
       "address": "0xf4a2CE37a4C89281Bf89d4C475B169d935510835",
-      "amount": "7037537",
+      "amount": "19220914",
       "minShares": "1"
     },
     {
       "address": "0xf9b7eBcAFc38D655863C85E0de9EB503Aa412783",
-      "amount": "2162",
+      "amount": "5908",
       "minShares": "1"
     }
   ],
   "cashdropWeightCheckpoint": {
-    "blockNumber": "55229845",
-    "timestamp": "1798581720",
+    "blockNumber": "55317685",
+    "timestamp": "1798668120",
     "balances": {
       "0x0196f2949fbce973d54d2047e3b8bfade06e8cec": "31361221",
       "0x1575969ae6bc7d4ab37723857ffd61ca1751b2cb": "6934426253",
@@ -137,43 +137,16 @@
     }
   },
   "lastCashdropDistribution": {
-    "distributionId": "0xa5688ce904f028b301bb5ff5cd231a4ee73ca603b2ca1b147957c44fd2d4c52a",
-    "txHash": "0x5bb8ea4b58acd0fd6905ad1f791454924685ddb3ae827a613e7d4897bd0785a0",
-    "amount": "15002950",
+    "distributionId": "0x896a7dc74494e9b34be1cc5f91d4ec18311b4a7c5055ba25ee255766c02c2461",
+    "txHash": "0x5e42d0a1dd179b9733ea9c5045ae7855b784a0b3dcd6e903102721b8a2f61129",
+    "amount": "40976064",
     "entries": 11,
-    "executedAt": "2026-12-30T00:02:03.159Z",
-    "harvestBlock": "55229845",
-    "harvestTimestamp": "1798581720",
+    "executedAt": "2026-12-31T00:02:06.203Z",
+    "harvestBlock": "55317685",
+    "harvestTimestamp": "1798668120",
     "timeWeighted": false
   },
   "cashdropDistributionHistory": [
-    {
-      "distributionId": "0x80df700625305aeb6f4e45fbe53ff3e259ddb966d658575446de23f9741a65c2",
-      "txHash": "0xbd7fd52eebe5107d12982f3487aa8b3328a8f8251e46bb9ba3e6c563cb93e884",
-      "executedAt": "2026-08-22T00:13:00.823Z",
-      "entries": [
-        {
-          "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
-          "amount": "117223"
-        },
-        {
-          "address": "0x163E1E73ae3aE62634E11C6A5540618CB32C74b0",
-          "amount": "110154532"
-        },
-        {
-          "address": "0x5E450488017Dda204999213F672853039E01eBD5",
-          "amount": "5183678"
-        },
-        {
-          "address": "0xF35208BfAdc5f7d38334FD71f42FdDC7eeB85b55",
-          "amount": "141956"
-        },
-        {
-          "address": "0xf4a2CE37a4C89281Bf89d4C475B169d935510835",
-          "amount": "101558869"
-        }
-      ]
-    },
     {
       "distributionId": "0x5ae6ed04858db5721d0bcf6847015cee6580243a90f890ab2cc4cefb6799fd91",
       "txHash": "0x8510068b20d02f6e2f5cf7cb74a5c586038d8ba8a7e7e6c7cb173f5eac2e61db",
@@ -4058,6 +4031,71 @@
           "referrer": "0x292161059CF9282d82AB268FE68FF4859e31b28a",
           "amount": "764",
           "bonus": "254"
+        }
+      ]
+    },
+    {
+      "distributionId": "0x896a7dc74494e9b34be1cc5f91d4ec18311b4a7c5055ba25ee255766c02c2461",
+      "txHash": "0x5e42d0a1dd179b9733ea9c5045ae7855b784a0b3dcd6e903102721b8a2f61129",
+      "executedAt": "2026-12-31T00:02:06.203Z",
+      "entries": [
+        {
+          "address": "0x0196f2949FbcE973d54d2047E3B8bfAde06e8ceC",
+          "amount": "22185"
+        },
+        {
+          "address": "0x1575969aE6Bc7D4aB37723857FFD61Ca1751B2CB",
+          "amount": "5150823"
+        },
+        {
+          "address": "0x292161059CF9282d82AB268FE68FF4859e31b28a",
+          "amount": "1394657"
+        },
+        {
+          "address": "0x2EFD763534715Af4478103Ca775BFb2a15F156a0",
+          "amount": "14609"
+        },
+        {
+          "address": "0x5E450488017Dda204999213F672853039E01eBD5",
+          "amount": "2845918"
+        },
+        {
+          "address": "0xC2c096D50326555485f34374C2a1177F013BC206",
+          "amount": "1154632"
+        },
+        {
+          "address": "0xdaB3eBeb7CEAb58e39E2923582BF8b97Fe2e77BA",
+          "amount": "690"
+        },
+        {
+          "address": "0xEFD8010bc6903699220962Fd30b859c30Be63968",
+          "amount": "11138862"
+        },
+        {
+          "address": "0xF35208BfAdc5f7d38334FD71f42FdDC7eeB85b55",
+          "amount": "26866"
+        },
+        {
+          "address": "0xf4a2CE37a4C89281Bf89d4C475B169d935510835",
+          "amount": "19220914"
+        },
+        {
+          "address": "0xf9b7eBcAFc38D655863C85E0de9EB503Aa412783",
+          "amount": "5908"
+        }
+      ],
+      "referrals": [
+        {
+          "referee": "0x1575969aE6Bc7D4aB37723857FFD61Ca1751B2CB",
+          "referrer": "0x292161059CF9282d82AB268FE68FF4859e31b28a",
+          "amount": "735831",
+          "bonus": "245276"
+        },
+        {
+          "referee": "0x2EFD763534715Af4478103Ca775BFb2a15F156a0",
+          "referrer": "0x292161059CF9282d82AB268FE68FF4859e31b28a",
+          "amount": "2086",
+          "bonus": "694"
         }
       ]
     }
